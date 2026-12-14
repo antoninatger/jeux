@@ -98,8 +98,10 @@ var VUES={
     txt:"Vu d'en haut, la vraie position : les blancs sont <b>au milieu</b>, un peu <b>devant</b>, et ils volent un peu <b>plus haut</b> que les bleus et les rouges. Ce sont les mêmes avions et les mêmes fumées : seul le point de vue change ce que l'on croit voir.",
     etiquettes:true}
 };
-var cam={az:VUES.vrai.az,el:VUES.vrai.el,d:VUES.vrai.d};
-var trajet=null, vueActive='vrai', visite=false, tVisite=0, ORDRE_VISITE=['vrai','fr','ru'];
+/* 14 décembre, Anton : « par défaut, je veux que ce soit vu d'en dessous ». La vue de départ
+   n'est plus celle d'en haut (17 novembre) mais celle du sol, sous la patrouille. */
+var cam={az:VUES.fr.az,el:VUES.fr.el,d:VUES.fr.d};
+var trajet=null, vueActive='fr', visite=false, tVisite=0, ORDRE_VISITE=['vrai','fr','ru'];
 
 /* ── Petite algèbre ───────────────────────────────────────────────────── */
 function sub(a,b){return {x:a.x-b.x,y:a.y-b.y,z:a.z-b.z};}
@@ -301,7 +303,7 @@ function boucle(now){
   dessiner(reduit?0:now/1000);
   requestAnimationFrame(boucle);
 }
-allerA('vrai');
+allerA('fr');
 requestAnimationFrame(boucle);
 })();
 </script>
