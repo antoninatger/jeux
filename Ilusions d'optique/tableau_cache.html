@@ -39,6 +39,14 @@
   .tc-vide[hidden] { display: none; }
   .tc-scene.survol { outline: 3px dashed var(--acc); outline-offset: -6px; }
 
+  .tc-choix { display: flex; flex-wrap: wrap; gap: var(--sp-3); align-items: center; }
+  .tc-choix select {
+    flex: 1 1 240px; min-height: 44px; padding: 0 var(--sp-3);
+    border: 1px solid var(--bordure); border-radius: var(--radius);
+    background: var(--surface); color: var(--txt); font: inherit; font-size: var(--fs-300);
+  }
+  .tc-legende { margin-top: var(--sp-3); font-size: var(--fs-400); font-weight: 700; text-align: center; }
+  .tc-legende[hidden] { display: none; }
   .tc-reglages {
     display: grid;
     grid-template-columns: auto 1fr 4.5em;
@@ -86,6 +94,14 @@
   </div>
   <input type="file" id="fichier" accept="image/*" hidden>
 
+  <div class="tc-choix">
+    <select id="choix" aria-label="Tableaux célèbres">
+      <option value="" data-i18n="choix">Choisir un tableau célèbre…</option>
+    </select>
+    <button type="button" class="illusion__btn" id="btn-hasard" data-i18n="hasard">Un tableau au hasard</button>
+  </div>
+  <p class="tc-legende" id="legende" hidden></p>
+
   <div class="tc-reglages" id="reglages" aria-disabled="true">
     <label for="nb" data-i18n="nb">Nombre de bandes</label>
     <input type="range" id="nb" min="1" max="60" step="1" value="15">
@@ -132,14 +148,16 @@ I18N.register({
         reveler: "Révéler", trouve: "Trouvé (+{p})", rate: "Pas trouvé",
         cacher: "Remettre les bandes", plein: "Plein écran",
         exporter: "Exporter l'image", partager: "Partager", zero: "Score à zéro",
-        pasImage: "Ce fichier n'est pas une image lisible." },
+        pasImage: "Ce fichier n'est pas une image lisible.",
+        choix: "Choisir un tableau célèbre…", hasard: "Un tableau au hasard" },
   en: { back: "← Back to illusions", backSite: "← All games", pageTitle: "The hidden painting",
         charger: "Load an image", nb: "Number of stripes", larg: "Stripe width",
         visible: "Image visible", enjeu: "Points at stake", score: "Score",
         reveler: "Reveal", trouve: "Guessed (+{p})", rate: "Not guessed",
         cacher: "Put the stripes back", plein: "Full screen",
         exporter: "Export the image", partager: "Share", zero: "Reset score",
-        pasImage: "This file is not a readable image." }
+        pasImage: "This file is not a readable image.",
+        choix: "Pick a famous painting…", hasard: "A random painting" }
 });
 
 (function () {
@@ -247,6 +265,8 @@ I18N.register({
     // Pendant la révélation, on fige les réglages : les points en jeu ne bougent plus.
     reglages.setAttribute('aria-disabled', revelee ? 'true' : 'false');
     nb.disabled = larg.disabled = revelee;
+    legende.hidden = !(revelee && enCours);
+    if (enCours) legende.textContent = (en ? enCours[2] : enCours[1]) + ' · ' + enCours[3];
     b.reveler.hidden = revelee;
     b.trouve.hidden = b.rate.hidden = !revelee || compte;
     b.cacher.hidden = !revelee;
@@ -254,7 +274,7 @@ I18N.register({
     b.partager.hidden = revelee || !peutPartager;
   }
 
-  function chargerFichier(f) {
+  function chargerFichier(f, tableau) {
     if (!f) return;
     var url = URL.createObjectURL(f);
     var img = new Image();
@@ -268,6 +288,8 @@ I18N.register({
       image = c;
       nomImage = (f.name || 'image').replace(/\.[^.]+$/, '');
       revelee = false; compte = false;
+      enCours = tableau || null;
+      if (!tableau) choix.value = '';
       vide.hidden = true;
       toile.hidden = false;
       scene.classList.add('chargee');
@@ -278,6 +300,50 @@ I18N.register({
     img.onerror = function () { URL.revokeObjectURL(url); alert(I18N.t('pasImage')); };
     img.src = url;
   }
+
+  /* 15 tableaux célèbres du domaine public (Wikimedia Commons), rangés dans
+     tableaux/, pour qui n'a pas d'image sous la main. Le menu ne montre que
+     les titres (pas de vignette) : on peut choisir devant le public sans
+     dévoiler l'image. Le titre s'affiche sous l'image une fois révélée. */
+  var TABLEAUX = [
+    ['joconde', 'La Joconde', 'Mona Lisa', 'Léonard de Vinci, vers 1503-1519'],
+    ['nuit-etoilee', 'La Nuit étoilée', 'The Starry Night', 'Vincent van Gogh, 1889'],
+    ['jeune-fille-perle', 'La Jeune Fille à la perle', 'Girl with a Pearl Earring', 'Johannes Vermeer, vers 1665'],
+    ['le-cri', 'Le Cri', 'The Scream', 'Edvard Munch, 1893'],
+    ['la-vague', 'La Grande Vague de Kanagawa', 'The Great Wave off Kanagawa', 'Hokusai, vers 1831'],
+    ['naissance-venus', 'La Naissance de Vénus', 'The Birth of Venus', 'Sandro Botticelli, vers 1485'],
+    ['tournesols', 'Les Tournesols', 'Sunflowers', 'Vincent van Gogh, 1888'],
+    ['impression-soleil-levant', 'Impression, soleil levant', 'Impression, Sunrise', 'Claude Monet, 1872'],
+    ['liberte-guidant-le-peuple', 'La Liberté guidant le peuple', 'Liberty Leading the People', 'Eugène Delacroix, 1830'],
+    ['le-baiser', 'Le Baiser', 'The Kiss', 'Gustav Klimt, 1908-1909'],
+    ['american-gothic', 'American Gothic', 'American Gothic', 'Grant Wood, 1930'],
+    ['creation-adam', 'La Création d\'Adam', 'The Creation of Adam', 'Michel-Ange, vers 1512'],
+    ['glaneuses', 'Des glaneuses', 'The Gleaners', 'Jean-François Millet, 1857'],
+    ['ronde-de-nuit', 'La Ronde de nuit', 'The Night Watch', 'Rembrandt, 1642'],
+    ['autoportrait-van-gogh', 'Autoportrait', 'Self-Portrait', 'Vincent van Gogh, 1889']
+  ];
+  var choix = document.getElementById('choix');
+  var legende = document.getElementById('legende');
+  var enCours = null;   // tableau célèbre affiché (null pour une image chargée)
+  var en = document.documentElement.lang === 'en';
+  TABLEAUX.forEach(function (t, i) {
+    var o = document.createElement('option');
+    o.value = i; o.textContent = en ? t[2] : t[1];
+    choix.appendChild(o);
+  });
+  function chargerTableau(i) {
+    var t = TABLEAUX[i];
+    fetch('tableaux/' + t[0] + '.jpg').then(function (r) { return r.blob(); }).then(function (blob) {
+      chargerFichier(new File([blob], t[0] + '.jpg', { type: 'image/jpeg' }), t);
+    });
+  }
+  choix.addEventListener('change', function () { if (choix.value !== '') chargerTableau(Number(choix.value)); });
+  document.getElementById('btn-hasard').addEventListener('click', function () {
+    var i;
+    do { i = Math.floor(Math.random() * TABLEAUX.length); } while (TABLEAUX.length > 1 && enCours === TABLEAUX[i]);
+    choix.value = '';   // le titre ne s'affiche pas : la surprise reste entière
+    chargerTableau(i);
+  });
 
   function ouvrir() { fichier.value = ''; fichier.click(); }
   document.getElementById('btn-charger-vide').addEventListener('click', ouvrir);
