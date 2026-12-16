@@ -54,21 +54,6 @@
   .tc-credits { margin-top: var(--sp-6); font-size: var(--fs-200); color: var(--txt-secondaire); user-select: text; }
   .tc-credits summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .tc-credits ul { margin: var(--sp-2) 0 0 var(--sp-5); }
-  .tc-accueil { display: none; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin: var(--sp-5) 0; }
-  body.accueil .tc-accueil { display: grid; }
-  body.accueil .tc-onglets, body.accueil #scene, body.accueil #pct, body.accueil #legende,
-  body.accueil #mode-jouer, body.accueil #mode-creer, body.accueil #btn-partage-image { display: none !important; }
-  .tc-carte-choix {
-    display: flex; flex-direction: column; gap: var(--sp-2); text-align: left;
-    padding: var(--sp-5); min-height: 160px; cursor: pointer;
-    border: 1px solid var(--bordure); border-radius: var(--radius);
-    background: #000 repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,255,255,.55) 34px 37px);
-    color: #fff; font: inherit;
-  }
-  .tc-carte-choix:hover { outline: 3px solid var(--acc); }
-  .tc-carte-choix__titre { font-size: var(--fs-600); font-weight: 800; background: #000; align-self: flex-start; padding: 0 var(--sp-2); }
-  .tc-carte-choix__desc { font-size: var(--fs-300); background: #000; align-self: flex-start; padding: 2px var(--sp-2); }
-  @media (max-width: 560px) { .tc-accueil { grid-template-columns: 1fr; } }
   .tc-onglets { display: flex; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
   .tc-onglet {
     min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--radius-pill);
@@ -78,7 +63,14 @@
   .tc-onglet[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-txt, #fff); }
   .tc-niveaux { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2); }
   .tc-niveaux [aria-pressed="true"] { border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
-  .tc-categories { margin-bottom: var(--sp-3); }
+  .tc-preparation { margin-top: var(--sp-5); }
+  .tc-etiquette { text-align: center; margin: var(--sp-4) 0 var(--sp-2); font-weight: 700; }
+  .tc-preparation .illusion__commandes { justify-content: center; margin-top: var(--sp-5); }
+  #btn-lancer { min-height: 56px; padding: 0 var(--sp-6); font-size: var(--fs-400); }
+  body.jouer:not(.preparation) #preparation { display: none; }
+  body.preparation #scene, body.preparation #pct, body.preparation #legende,
+  body.preparation #progres, body.preparation #reponses, body.preparation #saisie,
+  body.preparation #verdict, body.preparation #btn-suivante { display: none !important; }
   .tc-progres { text-align: center; margin: var(--sp-3) 0; font-size: var(--fs-300); color: var(--txt-secondaire); font-variant-numeric: tabular-nums; }
   .tc-reponses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
   .tc-reponses button { min-height: 52px; white-space: normal; text-align: center; }
@@ -139,17 +131,6 @@
 
   <h1 data-i18n="pageTitle">Entre les lignes</h1>
 
-  <div class="tc-accueil" id="accueil">
-    <button type="button" class="tc-carte-choix" id="choix-jouer">
-      <span class="tc-carte-choix__titre" data-i18n="jouer">Jouer</span>
-      <span class="tc-carte-choix__desc" data-i18n="jouerDesc">10 images cachées entre les lignes : saurez-vous les reconnaître ?</span>
-    </button>
-    <button type="button" class="tc-carte-choix" id="choix-creer">
-      <span class="tc-carte-choix__titre" data-i18n="creerVotre">Créer votre image</span>
-      <span class="tc-carte-choix__desc" data-i18n="creerDesc">Cachez une image entre quelques lignes et lancez le défi.</span>
-    </button>
-  </div>
-
   <div class="tc-onglets">
     <button type="button" class="tc-onglet" id="onglet-jouer" aria-pressed="true" data-i18n="jouer">Jouer</button>
     <button type="button" class="tc-onglet" id="onglet-creer" aria-pressed="false" data-i18n="creer">Créer</button>
@@ -166,11 +147,18 @@
   <input type="file" id="fichier" accept="image/*" hidden>
 
   <div id="mode-jouer">
-    <div class="tc-niveaux tc-categories" id="categories" role="group" aria-label="Catégorie"></div>
-    <div class="tc-niveaux" role="group" aria-label="Niveau">
-      <button type="button" class="illusion__btn" data-niveau="facile" aria-pressed="false" data-i18n="facile">Facile</button>
-      <button type="button" class="illusion__btn" data-niveau="moyen" aria-pressed="true" data-i18n="moyen">Moyen</button>
-      <button type="button" class="illusion__btn" data-niveau="difficile" aria-pressed="false" data-i18n="difficile">Difficile</button>
+    <div class="tc-preparation" id="preparation">
+      <p class="tc-etiquette" data-i18n="theme">Thème</p>
+      <div class="tc-niveaux" id="categories" role="group" aria-label="Thème"></div>
+      <p class="tc-etiquette" data-i18n="niveau">Niveau</p>
+      <div class="tc-niveaux" role="group" aria-label="Niveau">
+        <button type="button" class="illusion__btn" data-niveau="facile" aria-pressed="false" data-i18n="facile">Facile</button>
+        <button type="button" class="illusion__btn" data-niveau="moyen" aria-pressed="true" data-i18n="moyen">Moyen</button>
+        <button type="button" class="illusion__btn" data-niveau="difficile" aria-pressed="false" data-i18n="difficile">Difficile</button>
+      </div>
+      <div class="illusion__commandes">
+        <button type="button" class="illusion__btn illusion__btn--plein" id="btn-lancer" data-i18n="lancer">Lancer la partie (10 images)</button>
+      </div>
     </div>
     <p class="tc-progres" id="progres"></p>
     <div class="tc-reponses" id="reponses"></div>
@@ -178,6 +166,7 @@
       <input type="text" id="saisie-texte" data-i18n-placeholder="saisiePh" placeholder="Qu'est-ce que c'est ?" aria-label="Votre réponse">
       <button type="submit" class="illusion__btn illusion__btn--plein" data-i18n="valider">Valider</button>
       <button type="button" class="illusion__btn" id="btn-passer" data-i18n="passer">Je passe</button>
+      <button type="button" class="illusion__btn" id="btn-moyen"></button>
     </form>
     <p class="tc-verdict" id="verdict" role="status" hidden></p>
     <div class="illusion__commandes">
@@ -270,12 +259,12 @@ I18N.register({
         pasImage: "Ce fichier n'est pas une image lisible.",
         choix: "Choisir une image célèbre…", hasard: "Une image au hasard",
         grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages",
-        tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer", creerVotre: "Créer votre image",
-        jouerDesc: "10 images cachées entre les lignes : saurez-vous les reconnaître ?",
-        creerDesc: "Cachez une image entre quelques lignes et lancez le défi.", facile: "Facile", moyen: "Moyen", difficile: "Difficile",
+        tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer",
+        facile: "Facile", moyen: "Moyen", difficile: "Difficile", theme: "Thème", niveau: "Niveau",
+        lancer: "Lancer la partie (10 images)", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})",
         saisiePh: "Qu'est-ce que c'est ?", valider: "Valider", passer: "Je passe",
         progres: "Image {i} sur {n} · Score : {s}", bravo: "Bravo ! +{p} points", rate2: "Raté, c'était : {t}",
-        suivante: "Image suivante", resultats: "Voir le score", fin: "Partie terminée : {s} points. Images trouvées : {j} sur {n}.", rejouer: "Rejouer",
+        suivante: "Image suivante", resultats: "Voir le score", fin: "Partie terminée : {s} points. Images trouvées : {j} sur {n}.",
         credits: "Crédits des images", creditsIntro: "Images de Wikimedia Commons, dans le domaine public ou sous licence Creative Commons.",
         texte: "Saurez-vous reconnaître l'image cachée entre ces lignes ?",
         pctSuite: "de l'image visible", partageImage: "Partager l'image", partageJeu: "Partager le jeu", copier: "Copier le lien",
@@ -292,12 +281,12 @@ I18N.register({
         pasImage: "This file is not a readable image.",
         choix: "Pick a famous picture…", hasard: "A random picture",
         grpTableaux: "Paintings", grpImages: "Places, photos and people",
-        tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create", creerVotre: "Create your picture",
-        jouerDesc: "10 pictures hidden between the lines: can you recognise them?",
-        creerDesc: "Hide a picture between a few lines and challenge your friends.", facile: "Easy", moyen: "Medium", difficile: "Hard",
+        tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create",
+        facile: "Easy", moyen: "Medium", difficile: "Hard", theme: "Theme", niveau: "Level",
+        lancer: "Start the game (10 pictures)", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})",
         saisiePh: "What is it?", valider: "Submit", passer: "Skip",
         progres: "Picture {i} of {n} · Score: {s}", bravo: "Well done! +{p} points", rate2: "Missed, it was: {t}",
-        suivante: "Next picture", resultats: "See the score", fin: "Game over: {s} points. Pictures found: {j} of {n}.", rejouer: "Play again",
+        suivante: "Next picture", resultats: "See the score", fin: "Game over: {s} points. Pictures found: {j} of {n}.",
         credits: "Image credits", creditsIntro: "Images from Wikimedia Commons, in the public domain or under a Creative Commons licence.",
         texte: "Can you recognise the picture hidden between these lines?",
         pctSuite: "of the picture visible", partageImage: "Share the image", partageJeu: "Share the game", copier: "Copy link",
@@ -844,11 +833,19 @@ I18N.register({
     elSaisie.hidden = true;
     chargerTableau(juste, function () {
       if (libre) {
-        // En difficile, pas de propositions : on écrit sa réponse.
+        // En difficile, pas de propositions : on écrit sa réponse. Si on
+        // bloque, on peut passer en moyen sur la même image (plus de bandes,
+        // quatre propositions), mais elle rapporte alors moins de points.
         elSaisieTexte.value = ''; elSaisieTexte.disabled = false;
+        var m = NIVEAUX.moyen;
+        btnMoyen.textContent = I18N.t('aideMoyen').replace('{p}', Math.max(1, Math.round(100 / (m[0] * m[1] / 10)))).replace('{q}', points());
         elSaisie.hidden = false; elSaisieTexte.focus();
         return;
       }
+      proposer(juste);
+    });
+  }
+  function proposer(juste) {
       // Trois mauvaises réponses prises au hasard, puis les quatre mélangées.
       // Les mauvaises réponses viennent de la même catégorie quand c'est possible.
       var pris = lot().length >= 4 ? lot() : TABLEAUX.map(function (t, i) { return i; });
@@ -860,7 +857,6 @@ I18N.register({
         bt.addEventListener('click', function () { repondre(i, bt); });
         elReponses.appendChild(bt);
       });
-    });
   }
   /* Réponse écrite (niveau difficile) : on compare sans accents, sans
      majuscules ni petits mots, avec une ou deux fautes de frappe tolérées.
@@ -942,6 +938,14 @@ I18N.register({
     repondre(correspond(elSaisieTexte.value, TABLEAUX[ordre[rang]]) ? ordre[rang] : -1, null);
   });
   document.getElementById('btn-passer').addEventListener('click', function () { if (!repondu) repondre(-1, null); });
+  var btnMoyen = document.getElementById('btn-moyen');
+  btnMoyen.addEventListener('click', function () {
+    if (repondu) return;
+    var m = NIVEAUX.moyen;
+    nb.value = m[0]; larg.value = m[1]; majAffichage();
+    elSaisie.hidden = true;
+    proposer(ordre[rang]);
+  });
 
   function repondre(i, bt) {
     if (repondu) return;
@@ -966,15 +970,15 @@ I18N.register({
   }
   btnSuivante.addEventListener('click', function () {
     if (rang + 1 >= ordre.length && !btnSuivante.dataset.fin) {
-      // Fin de partie : le bilan, puis « Rejouer ».
+      // Fin de partie : le bilan, puis « Nouvelle partie » ramène aux réglages.
       elReponses.innerHTML = ''; elSaisie.hidden = true;
       elVerdict.textContent = I18N.t('fin').replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', ordre.length);
       elProgres.textContent = '';
-      btnSuivante.textContent = I18N.t('rejouer');
+      btnSuivante.textContent = I18N.t('nouvelle');
       btnSuivante.dataset.fin = '1';
       return;
     }
-    if (btnSuivante.dataset.fin) { delete btnSuivante.dataset.fin; nouvellePartie(); return; }
+    if (btnSuivante.dataset.fin) { preparer(); return; }
     rang++;
     poserImage();
   });
@@ -988,8 +992,6 @@ I18N.register({
     bt.addEventListener('click', function () {
       categorie = c;
       Array.prototype.forEach.call(elCategories.children, function (x) { x.setAttribute('aria-pressed', String(x === bt)); });
-      delete btnSuivante.dataset.fin;
-      nouvellePartie();
     });
     elCategories.appendChild(bt);
   });
@@ -999,9 +1001,20 @@ I18N.register({
       Array.prototype.forEach.call(document.querySelectorAll('[data-niveau]'), function (x) {
         x.setAttribute('aria-pressed', String(x === bt));
       });
-      delete btnSuivante.dataset.fin;
-      nouvellePartie();
     });
+  });
+
+  /* Avant chaque partie : on choisit le thème et le niveau, puis on lance
+     les 10 images. */
+  function preparer() {
+    delete btnSuivante.dataset.fin;
+    document.body.classList.add('preparation');
+    document.getElementById('btn-lancer').focus();
+  }
+  document.getElementById('btn-lancer').addEventListener('click', function () {
+    document.body.classList.remove('preparation');
+    nouvellePartie();
+    ajuster();
   });
 
   function choisirMode(jouer) {
@@ -1010,8 +1023,9 @@ I18N.register({
     ongletCreer.setAttribute('aria-pressed', String(!jouer));
     document.body.classList.toggle('jouer', jouer);
     menuImage.hidden = true; note.hidden = true;
-    if (jouer) { delete btnSuivante.dataset.fin; nouvellePartie(); }
+    if (jouer) preparer();
     else {
+      document.body.classList.remove('preparation');
       // En mode Créer, on repart des bandes visibles et des réglages libres.
       revelee = false; compte = false; enCours = null; choix.value = '';
       nb.value = 15; larg.value = 5; pos.value = 50;
@@ -1021,15 +1035,8 @@ I18N.register({
   ongletJouer.addEventListener('click', function () { if (modeJouer.hidden) choisirMode(true); });
   ongletCreer.addEventListener('click', function () { if (modeCreer.hidden) choisirMode(false); });
 
-  // Écran d'accueil : deux choix, « Jouer » ou « Créer votre image ».
-  document.body.classList.add('accueil');
-  function quitterAccueil(jouer) {
-    document.body.classList.remove('accueil');
-    choisirMode(jouer);
-    ajuster();
-  }
-  document.getElementById('choix-jouer').addEventListener('click', function () { quitterAccueil(true); });
-  document.getElementById('choix-creer').addEventListener('click', function () { quitterAccueil(false); });
+  // Le jeu s'ouvre directement sur Jouer : choix du thème et du niveau (moyen par défaut).
+  choisirMode(true);
 
   majAffichage();
 })();
