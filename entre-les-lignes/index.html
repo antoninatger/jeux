@@ -857,8 +857,8 @@ I18N.register({
      dans la catégorie choisie (ou dans tout le menu), sans doublon. Le niveau règle les bandes :
      facile 25 bandes de 1 % (25 % visible), moyen 15 bandes de 0,5 % (7,5 %,
      comme le Van Gogh), difficile 10 bandes de 0,3 % (3 %). Les bandes sont
-     posées à un endroit au hasard à chaque image. On choisit parmi quatre
-     réponses ; une bonne réponse rapporte les points du réglage (100 divisé
+     posées à un endroit au hasard à chaque image. En facile, on choisit parmi
+     quatre réponses ; en moyen et en difficile, on écrit sa réponse. Une bonne réponse rapporte les points du réglage (100 divisé
      par le pourcentage visible : 4, 13 ou 33). */
   var NIVEAUX = { facile: [25, 10], moyen: [15, 5], difficile: [10, 3] };
   var PARTIE = 10;
@@ -929,13 +929,13 @@ I18N.register({
     elReponses.innerHTML = '';
     majProgres();
     var juste = ordre[rang];
-    var libre = niveau === 'difficile';
+    var libre = niveau !== 'facile';
     elSaisie.hidden = true; elAides.hidden = true;
     etape = niveau; gainForce = 0;
     chargerTableau(juste, function () {
       majAides();
       if (libre) {
-        // En difficile, pas de propositions : on écrit sa réponse.
+        // En moyen et en difficile, pas de propositions : on écrit sa réponse.
         elSaisieTexte.value = ''; elSaisieTexte.disabled = false;
         elSaisie.hidden = false; elSaisieTexte.focus();
         return;
@@ -944,8 +944,8 @@ I18N.register({
     });
   }
   /* Coups de pouce, sur la même image : passer en moyen (plus de bandes,
-     quatre propositions) ou en facile (encore plus de bandes), contre moins
-     de points. En facile par ce bouton, l'image ne rapporte que 3 points. */
+     toujours une réponse à écrire) ou en facile (encore plus de bandes et
+     quatre propositions), contre moins de points. En facile par ce bouton, l'image ne rapporte que 3 points. */
   var AIDE_FACILE = 3;
   var etape = 'moyen', gainForce = 0;
   var elAides = document.getElementById('aides');
@@ -962,7 +962,8 @@ I18N.register({
     var r = NIVEAUX[vers];
     nb.value = r[0]; larg.value = r[1]; majAffichage();
     if (vers === 'facile') gainForce = AIDE_FACILE;
-    if (etape === 'difficile') { elSaisie.hidden = true; proposer(ordre[rang]); }
+    if (vers === 'facile') { elSaisie.hidden = true; proposer(ordre[rang]); }
+    else elSaisieTexte.focus();
     etape = vers;
     majAides();
   }
@@ -979,7 +980,7 @@ I18N.register({
         elReponses.appendChild(bt);
       });
   }
-  /* Réponse écrite (niveau difficile) : on compare sans accents, sans
+  /* Réponse écrite (niveaux moyen et difficile) : on compare sans accents, sans
      majuscules ni petits mots, avec une ou deux fautes de frappe tolérées.
      Sont acceptés le titre français, le titre anglais et les mots-clés de
      MOTS (par exemple « mona lisa » ou « van gogh »). */
