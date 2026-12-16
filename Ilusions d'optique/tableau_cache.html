@@ -114,18 +114,26 @@
     <button type="button" class="illusion__btn illusion__btn--discret" id="btn-zero" data-i18n="zero" hidden>Score à zéro</button>
   </div>
 
+<script>
+/* Sur antoninatger.com/jeux/, seul ce jeu est recopié (pas le menu des
+   illusions) : le bouton retour y ramène à la page des jeux. */
+if (location.hostname.replace(/^www\./, '') === 'antoninatger.com') {
+  document.body.setAttribute('data-col-retour', '/jeux/');
+  document.body.setAttribute('data-col-retour-cle', 'backSite');
+}
+</script>
 <script src="../i18n.js"></script>
 <script src="../collection.js"></script>
 <script>
 I18N.register({
-  fr: { back: "← Retour aux illusions", pageTitle: "Le tableau caché",
+  fr: { back: "← Retour aux illusions", backSite: "← Tous les jeux", pageTitle: "Le tableau caché",
         charger: "Charger une image", nb: "Nombre de bandes", larg: "Largeur des bandes",
         visible: "Image visible", enjeu: "Points en jeu", score: "Score",
         reveler: "Révéler", trouve: "Trouvé (+{p})", rate: "Pas trouvé",
         cacher: "Remettre les bandes", plein: "Plein écran",
         exporter: "Exporter l'image", partager: "Partager", zero: "Score à zéro",
         pasImage: "Ce fichier n'est pas une image lisible." },
-  en: { back: "← Back to illusions", pageTitle: "The hidden painting",
+  en: { back: "← Back to illusions", backSite: "← All games", pageTitle: "The hidden painting",
         charger: "Load an image", nb: "Number of stripes", larg: "Stripe width",
         visible: "Image visible", enjeu: "Points at stake", score: "Score",
         reveler: "Reveal", trouve: "Guessed (+{p})", rate: "Not guessed",
