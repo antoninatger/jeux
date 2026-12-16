@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title data-i18n="pageTitle">Le tableau caché</title>
+<title data-i18n="pageTitle">Entre les lignes</title>
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../collection.css">
 <link rel="stylesheet" href="illusion.css">
 <style>
-  /* Jeu du tableau caché (décembre 2026), d'après l'autoportrait de Van Gogh
+  /* Jeu « Entre les lignes » (décembre 2026, d'abord appelé « Le tableau caché »), d'après l'autoportrait de Van Gogh
      caché derrière 15 barres (diapo des illusions d'optique).
      On charge une image, tout est noir sauf des bandes verticales réparties
      régulièrement. On règle le nombre de bandes et leur largeur : moins on
@@ -47,6 +47,9 @@
   }
   .tc-legende { margin-top: var(--sp-3); font-size: var(--fs-400); font-weight: 700; text-align: center; }
   .tc-legende[hidden] { display: none; }
+  .tc-reseaux { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
+  .tc-reseaux[hidden], .tc-note[hidden] { display: none; }
+  .tc-note { margin-top: var(--sp-3); font-size: var(--fs-300); color: var(--txt-secondaire); }
   .tc-reglages {
     display: grid;
     grid-template-columns: auto 1fr 4.5em;
@@ -84,7 +87,7 @@
 
 <main class="illusion">
 
-  <h1 data-i18n="pageTitle">Le tableau caché</h1>
+  <h1 data-i18n="pageTitle">Entre les lignes</h1>
 
   <div class="tc-scene" id="scene">
     <div class="tc-vide" id="vide">
@@ -110,6 +113,10 @@
     <label for="larg" data-i18n="larg">Largeur des bandes</label>
     <input type="range" id="larg" min="1" max="100" step="1" value="5">
     <output id="larg-val" for="larg">0,5 %</output>
+
+    <label for="pos" data-i18n="pos">Position des bandes</label>
+    <input type="range" id="pos" min="0" max="99" step="1" value="50">
+    <output id="pos-val" for="pos"></output>
   </div>
 
   <div class="tc-compteurs">
@@ -126,9 +133,16 @@
     <button type="button" class="illusion__btn" id="btn-cacher" data-i18n="cacher" hidden>Remettre les bandes</button>
     <button type="button" class="illusion__btn" id="btn-plein" data-i18n="plein" hidden>Plein écran</button>
     <button type="button" class="illusion__btn" id="btn-exporter" data-i18n="exporter" hidden>Exporter l'image</button>
-    <button type="button" class="illusion__btn" id="btn-partager" data-i18n="partager" hidden>Partager</button>
     <button type="button" class="illusion__btn illusion__btn--discret" id="btn-zero" data-i18n="zero" hidden>Score à zéro</button>
   </div>
+
+  <div class="tc-reseaux" id="reseaux" hidden>
+    <button type="button" class="illusion__btn" data-reseau="x">X</button>
+    <button type="button" class="illusion__btn" data-reseau="bluesky">Bluesky</button>
+    <button type="button" class="illusion__btn" data-reseau="instagram">Instagram</button>
+    <button type="button" class="illusion__btn" data-reseau="facebook">Facebook</button>
+  </div>
+  <p class="tc-note" id="note" role="status" hidden></p>
 
 <script>
 /* Sur antoninatger.com/jeux/, seul ce jeu est recopié (pas le menu des
@@ -142,22 +156,28 @@ if (location.hostname.replace(/^www\./, '') === 'antoninatger.com') {
 <script src="../collection.js"></script>
 <script>
 I18N.register({
-  fr: { back: "← Retour aux illusions", backSite: "← Tous les jeux", pageTitle: "Le tableau caché",
-        charger: "Charger une image", nb: "Nombre de bandes", larg: "Largeur des bandes",
+  fr: { back: "← Retour aux illusions", backSite: "← Tous les jeux", pageTitle: "Entre les lignes",
+        charger: "Charger une image", nb: "Nombre de bandes", larg: "Largeur des bandes", pos: "Position des bandes",
         visible: "Image visible", enjeu: "Points en jeu", score: "Score",
         reveler: "Révéler", trouve: "Trouvé (+{p})", rate: "Pas trouvé",
         cacher: "Remettre les bandes", plein: "Plein écran",
         exporter: "Exporter l'image", partager: "Partager", zero: "Score à zéro",
         pasImage: "Ce fichier n'est pas une image lisible.",
-        choix: "Choisir un tableau célèbre…", hasard: "Un tableau au hasard" },
-  en: { back: "← Back to illusions", backSite: "← All games", pageTitle: "The hidden painting",
-        charger: "Load an image", nb: "Number of stripes", larg: "Stripe width",
+        choix: "Choisir un tableau célèbre…", hasard: "Un tableau au hasard",
+        texte: "Saurez-vous reconnaître l'image cachée entre ces lignes ?",
+        noteColler: "L'image est téléchargée et copiée : colle-la dans ton message (Ctrl+V) ou ajoute-la depuis tes téléchargements.",
+        noteInsta: "L'image est téléchargée : Instagram ne permet pas de la publier depuis un site, ajoute-la depuis tes téléchargements (ou utilise ce bouton sur ton téléphone)." },
+  en: { back: "← Back to illusions", backSite: "← All games", pageTitle: "Between the lines",
+        charger: "Load an image", nb: "Number of stripes", larg: "Stripe width", pos: "Stripe position",
         visible: "Image visible", enjeu: "Points at stake", score: "Score",
         reveler: "Reveal", trouve: "Guessed (+{p})", rate: "Not guessed",
         cacher: "Put the stripes back", plein: "Full screen",
         exporter: "Export the image", partager: "Share", zero: "Reset score",
         pasImage: "This file is not a readable image.",
-        choix: "Pick a famous painting…", hasard: "A random painting" }
+        choix: "Pick a famous painting…", hasard: "A random painting",
+        texte: "Can you recognise the picture hidden between these lines?",
+        noteColler: "The image is downloaded and copied: paste it into your post (Ctrl+V) or add it from your downloads.",
+        noteInsta: "The image is downloaded: Instagram does not allow posting from a website, add it from your downloads (or use this button on your phone)." }
 });
 
 (function () {
@@ -172,6 +192,8 @@ I18N.register({
   var fichier = document.getElementById('fichier');
   var reglages = document.getElementById('reglages');
   var nb = document.getElementById('nb');
+  var pos = document.getElementById('pos');
+  var posVal = document.getElementById('pos-val');
   var larg = document.getElementById('larg');
   var nbVal = document.getElementById('nb-val');
   var largVal = document.getElementById('larg-val');
@@ -186,7 +208,6 @@ I18N.register({
     cacher: document.getElementById('btn-cacher'),
     plein: document.getElementById('btn-plein'),
     exporter: document.getElementById('btn-exporter'),
-    partager: document.getElementById('btn-partager'),
     zero: document.getElementById('btn-zero')
   };
 
@@ -229,13 +250,20 @@ I18N.register({
     var n = Number(nb.value);
     var pas = W / n;
     var bl = Math.max(1, W * largeurPct() / 100);
+    /* Toutes les bandes glissent ensemble (curseur « Position ») : l'écart
+       entre elles ne change pas, et une bande qui sort d'un côté revient de
+       l'autre. À 50, elles sont centrées dans leur intervalle, comme au départ. */
+    var decal = Number(pos.value) / 100;
+    var w = Math.max(1, Math.round(bl));
+    function bande(x) {
+      var x0 = Math.max(0, x), x1 = Math.min(W, x + w);
+      if (x1 > x0) g.drawImage(image, x0, 0, x1 - x0, H, x0, 0, x1 - x0, H);
+    }
     for (var i = 0; i < n; i++) {
-      // Bandes centrées dans chaque intervalle, arrondies au pixel pour rester nettes.
-      var x = Math.round((i + 0.5) * pas - bl / 2);
-      var w = Math.max(1, Math.round(bl));
-      if (x < 0) { w += x; x = 0; }
-      if (x + w > W) w = W - x;
-      if (w > 0) g.drawImage(image, x, 0, w, H, x, 0, w, H);
+      var x = Math.round((i + decal) * pas - bl / 2);
+      bande(x);
+      if (x < 0) bande(x + W);          // morceau qui repasse à droite
+      if (x + w > W) bande(x - W);      // morceau qui repasse à gauche
     }
   }
 
@@ -256,6 +284,7 @@ I18N.register({
   function majAffichage() {
     nbVal.textContent = nb.value;
     largVal.textContent = formatPct(largeurPct());
+    posVal.textContent = pos.value;
     if (!image) return;
     dessiner(toile, revelee);
     elVisible.textContent = formatPct(fractionVisible() * 100);
@@ -264,14 +293,15 @@ I18N.register({
     b.trouve.textContent = I18N.t('trouve').replace('{p}', points());
     // Pendant la révélation, on fige les réglages : les points en jeu ne bougent plus.
     reglages.setAttribute('aria-disabled', revelee ? 'true' : 'false');
-    nb.disabled = larg.disabled = revelee;
+    nb.disabled = larg.disabled = pos.disabled = revelee;
     legende.hidden = !(revelee && enCours);
     if (enCours) legende.textContent = (en ? enCours[2] : enCours[1]) + ' · ' + enCours[3];
     b.reveler.hidden = revelee;
     b.trouve.hidden = b.rate.hidden = !revelee || compte;
     b.cacher.hidden = !revelee;
     b.exporter.hidden = revelee;
-    b.partager.hidden = revelee || !peutPartager;
+    reseaux.hidden = revelee;
+    if (revelee) note.hidden = true;
   }
 
   function chargerFichier(f, tableau) {
@@ -371,6 +401,7 @@ I18N.register({
 
   nb.addEventListener('input', majAffichage);
   larg.addEventListener('input', majAffichage);
+  pos.addEventListener('input', majAffichage);
 
   b.reveler.addEventListener('click', function () { revelee = true; majAffichage(); });
   b.cacher.addEventListener('click', function () { revelee = false; compte = false; majAffichage(); });
@@ -399,7 +430,7 @@ I18N.register({
     dessiner(c, false);
     c.toBlob(cb, 'image/png');
   }
-  function nomExport() { return nomImage + '-tableau-cache.png'; }
+  function nomExport() { return nomImage + '-entre-les-lignes.png'; }
   b.exporter.addEventListener('click', function () {
     enPng(function (blob) {
       var a = document.createElement('a');
@@ -410,15 +441,55 @@ I18N.register({
     });
   });
 
-  // Partage direct (téléphone surtout) quand le navigateur sait partager un fichier.
+  /* Réseaux sociaux. Aucun réseau ne laisse un site joindre une image à un
+     message tout prêt : sur téléphone, on passe par le menu de partage du
+     système (l'image part directement dans l'appli choisie) ; sur ordinateur,
+     on télécharge l'image, on la copie, et on ouvre la page de publication
+     du réseau avec le texte et le lien du jeu : il ne reste qu'à coller. */
+  var reseaux = document.getElementById('reseaux');
+  var note = document.getElementById('note');
   var peutPartager = false;
   try {
-    peutPartager = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
+    peutPartager = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }))
+      && matchMedia('(pointer: coarse)').matches;
   } catch (e) {}
-  b.partager.addEventListener('click', function () {
+  function lienJeu() {
+    return location.hostname.indexOf('github.io') > -1 || location.hostname.replace(/^www\./, '') === 'antoninatger.com'
+      ? location.href.split('#')[0].split('?')[0]
+      : "https://antoninatger.com/jeux/Ilusions%20d%27optique/tableau_cache.html";
+  }
+  function telecharger(blob) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = nomExport();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
+  function dire(cle) { note.textContent = I18N.t(cle); note.hidden = false; }
+  reseaux.addEventListener('click', function (e) {
+    var bt = e.target.closest('[data-reseau]');
+    if (!bt) return;
+    var reseau = bt.getAttribute('data-reseau');
+    var texte = I18N.t('texte'), lien = lienJeu();
+    // La fenêtre s'ouvre tout de suite (sinon le navigateur la bloque), on la remplit ensuite.
+    var fen = null;
+    if (!peutPartager) fen = window.open('about:blank', '_blank');
     enPng(function (blob) {
-      var f = new File([blob], nomExport(), { type: 'image/png' });
-      navigator.share({ files: [f] }).catch(function () {});
+      if (peutPartager) {
+        var f = new File([blob], nomExport(), { type: 'image/png' });
+        navigator.share({ files: [f], text: texte + ' ' + lien }).catch(function () {});
+        return;
+      }
+      telecharger(blob);
+      try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(function () {}); } catch (err) {}
+      var url = {
+        x: 'https://x.com/intent/post?text=' + encodeURIComponent(texte) + '&url=' + encodeURIComponent(lien),
+        bluesky: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(texte + ' ' + lien),
+        facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien),
+        instagram: 'https://www.instagram.com/'
+      }[reseau];
+      if (fen) fen.location.href = url; else window.open(url, '_blank');
+      dire(reseau === 'instagram' ? 'noteInsta' : 'noteColler');
     });
   });
 
