@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="clair">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="pageTitle">Le tableau caché</title>
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../collection.css">
+<link rel="stylesheet" href="illusion.css">
+<style>
+  /* Jeu du tableau caché (décembre 2026), d'après l'autoportrait de Van Gogh
+     caché derrière 15 barres (diapo des illusions d'optique).
+     On charge une image, tout est noir sauf des bandes verticales réparties
+     régulièrement. On règle le nombre de bandes et leur largeur : moins on
+     laisse voir l'image, plus la manche rapporte de points si le public
+     trouve quand même. Les bandes ne se déplacent pas (sinon il suffirait de
+     tout mettre au centre). L'image en bandes s'exporte en PNG. */
+  .tc-scene {
+    position: relative;
+    margin: var(--sp-4) 0;
+    background: #000;
+    border-radius: var(--radius);
+    overflow: hidden;
+    min-height: 260px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tc-scene canvas { display: block; }
+  /* Une fois l'image chargée, la scène s'efface : seule l'image (noire et ses bandes) se voit. */
+  .tc-scene.chargee { background: none; min-height: 0; }
+  .tc-scene.chargee:fullscreen { background: #000; }
+  .tc-scene canvas[hidden] { display: none; }
+  .tc-vide {
+    display: flex; flex-direction: column; align-items: center; gap: var(--sp-3);
+    padding: var(--sp-6) var(--sp-4); color: #ddd; text-align: center;
+    font-size: var(--fs-300);
+  }
+  .tc-vide[hidden] { display: none; }
+  .tc-scene.survol { outline: 3px dashed var(--acc); outline-offset: -6px; }
+
+  .tc-reglages {
+    display: grid;
+    grid-template-columns: auto 1fr 4.5em;
+    align-items: center;
+    gap: var(--sp-2) var(--sp-3);
+    margin-top: var(--sp-3);
+    font-size: var(--fs-300);
+  }
+  .tc-reglages input[type=range] { width: 100%; min-height: 44px; accent-color: var(--acc); }
+  .tc-reglages output { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
+  .tc-reglages[aria-disabled="true"] { opacity: .45; pointer-events: none; }
+
+  .tc-compteurs {
+    display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4);
+  }
+  .tc-compteur {
+    flex: 1 1 140px;
+    padding: var(--sp-3) var(--sp-4);
+    border: 1px solid var(--bordure);
+    border-radius: var(--radius);
+    background: var(--surface);
+  }
+  .tc-compteur span { display: block; font-size: var(--fs-200); color: var(--txt-secondaire); }
+  .tc-compteur strong { font-size: var(--fs-600); font-variant-numeric: tabular-nums; }
+
+  .illusion__btn--plein { background: var(--acc); border-color: var(--acc); color: var(--acc-txt, #fff); }
+  .illusion__btn--plein:hover { color: var(--acc-txt, #fff); filter: brightness(1.08); }
+  .illusion__btn[hidden] { display: none; }
+
+  /* Plein écran : rien que l'image, sur fond noir. */
+  .tc-scene:fullscreen { border-radius: 0; }
+</style>
+</head>
+<body data-col-retour="index.html" data-col-retour-cle="back">
+
+<main class="illusion">
+
+  <h1 data-i18n="pageTitle">Le tableau caché</h1>
+
+  <div class="tc-scene" id="scene">
+    <div class="tc-vide" id="vide">
+      <button type="button" class="illusion__btn illusion__btn--plein" id="btn-charger-vide" data-i18n="charger">Charger une image</button>
+    </div>
+    <canvas id="toile" hidden></canvas>
+  </div>
+  <input type="file" id="fichier" accept="image/*" hidden>
+
+  <div class="tc-reglages" id="reglages" aria-disabled="true">
+    <label for="nb" data-i18n="nb">Nombre de bandes</label>
+    <input type="range" id="nb" min="1" max="60" step="1" value="15">
+    <output id="nb-val" for="nb">15</output>
+
+    <label for="larg" data-i18n="larg">Largeur des bandes</label>
+    <input type="range" id="larg" min="1" max="100" step="1" value="5">
+    <output id="larg-val" for="larg">0,5 %</output>
+  </div>
+
+  <div class="tc-compteurs">
+    <div class="tc-compteur"><span data-i18n="visible">Image visible</span><strong id="visible">–</strong></div>
+    <div class="tc-compteur"><span data-i18n="enjeu">Points en jeu</span><strong id="enjeu">–</strong></div>
+    <div class="tc-compteur"><span data-i18n="score">Score</span><strong id="score">0</strong></div>
+  </div>
+
+  <div class="illusion__commandes">
+    <button type="button" class="illusion__btn" id="btn-charger" data-i18n="charger" hidden>Charger une image</button>
+    <button type="button" class="illusion__btn illusion__btn--plein" id="btn-reveler" data-i18n="reveler" hidden>Révéler</button>
+    <button type="button" class="illusion__btn illusion__btn--plein" id="btn-trouve" hidden></button>
+    <button type="button" class="illusion__btn" id="btn-rate" data-i18n="rate" hidden>Pas trouvé</button>
+    <button type="button" class="illusion__btn" id="btn-cacher" data-i18n="cacher" hidden>Remettre les bandes</button>
+    <button type="button" class="illusion__btn" id="btn-plein" data-i18n="plein" hidden>Plein écran</button>
+    <button type="button" class="illusion__btn" id="btn-exporter" data-i18n="exporter" hidden>Exporter l'image</button>
+    <button type="button" class="illusion__btn" id="btn-partager" data-i18n="partager" hidden>Partager</button>
+    <button type="button" class="illusion__btn illusion__btn--discret" id="btn-zero" data-i18n="zero" hidden>Score à zéro</button>
+  </div>
+
+<script src="../i18n.js"></script>
+<script src="../collection.js"></script>
+<script>
+I18N.register({
+  fr: { back: "← Retour aux illusions", pageTitle: "Le tableau caché",
+        charger: "Charger une image", nb: "Nombre de bandes", larg: "Largeur des bandes",
+        visible: "Image visible", enjeu: "Points en jeu", score: "Score",
+        reveler: "Révéler", trouve: "Trouvé (+{p})", rate: "Pas trouvé",
+        cacher: "Remettre les bandes", plein: "Plein écran",
+        exporter: "Exporter l'image", partager: "Partager", zero: "Score à zéro",
+        pasImage: "Ce fichier n'est pas une image lisible." },
+  en: { back: "← Back to illusions", pageTitle: "The hidden painting",
+        charger: "Load an image", nb: "Number of stripes", larg: "Stripe width",
+        visible: "Image visible", enjeu: "Points at stake", score: "Score",
+        reveler: "Reveal", trouve: "Guessed (+{p})", rate: "Not guessed",
+        cacher: "Put the stripes back", plein: "Full screen",
+        exporter: "Export the image", partager: "Share", zero: "Reset score",
+        pasImage: "This file is not a readable image." }
+});
+
+(function () {
+  /* Taille maximale de travail : au-delà, l'export pèserait trop lourd pour
+     les réseaux et le dessin ralentirait sur un téléphone. */
+  var MAX_COTE = 2400;
+
+  var scene = document.getElementById('scene');
+  var vide = document.getElementById('vide');
+  var toile = document.getElementById('toile');
+  var ctx = toile.getContext('2d');
+  var fichier = document.getElementById('fichier');
+  var reglages = document.getElementById('reglages');
+  var nb = document.getElementById('nb');
+  var larg = document.getElementById('larg');
+  var nbVal = document.getElementById('nb-val');
+  var largVal = document.getElementById('larg-val');
+  var elVisible = document.getElementById('visible');
+  var elEnjeu = document.getElementById('enjeu');
+  var elScore = document.getElementById('score');
+  var b = {
+    charger: document.getElementById('btn-charger'),
+    reveler: document.getElementById('btn-reveler'),
+    trouve: document.getElementById('btn-trouve'),
+    rate: document.getElementById('btn-rate'),
+    cacher: document.getElementById('btn-cacher'),
+    plein: document.getElementById('btn-plein'),
+    exporter: document.getElementById('btn-exporter'),
+    partager: document.getElementById('btn-partager'),
+    zero: document.getElementById('btn-zero')
+  };
+
+  var image = null;        // image chargée, déjà réduite à MAX_COTE
+  var nomImage = 'image';
+  var revelee = false;     // l'image entière est montrée
+  var compte = false;      // la manche en cours a déjà été comptée
+  var score = 0;
+  try { score = Number(sessionStorage.getItem('tableau_cache_score')) || 0; } catch (e) {}
+
+  /* Largeur d'une bande en pourcentage de la largeur de l'image :
+     le curseur va de 1 à 100, soit 0,1 % à 10 %. 15 bandes de 0,5 %
+     (réglage de départ) reproduisent le Van Gogh : 7,5 % de l'image visible. */
+  function largeurPct() { return Number(larg.value) / 10; }
+
+  function fractionVisible() {
+    return Math.min(1, Number(nb.value) * largeurPct() / 100);
+  }
+
+  /* Points : inversement proportionnels à la part visible.
+     Van Gogh (7,5 %) : 13 points ; 2 % : 50 ; 1 % : 100 ; 50 % : 2. */
+  function points() {
+    var pct = fractionVisible() * 100;
+    return Math.max(1, Math.round(100 / pct));
+  }
+
+  function formatPct(v) {
+    var s = (Math.round(v * 10) / 10).toString();
+    return (document.documentElement.lang === 'en' ? s : s.replace('.', ',')) + ' %';
+  }
+
+  /* Dessine l'image en bandes (ou entière si révélée) dans un canvas donné. */
+  function dessiner(c, entiere) {
+    var g = c.getContext('2d');
+    var W = image.width, H = image.height;
+    c.width = W; c.height = H;
+    if (entiere) { g.drawImage(image, 0, 0); return; }
+    g.fillStyle = '#000';
+    g.fillRect(0, 0, W, H);
+    var n = Number(nb.value);
+    var pas = W / n;
+    var bl = Math.max(1, W * largeurPct() / 100);
+    for (var i = 0; i < n; i++) {
+      // Bandes centrées dans chaque intervalle, arrondies au pixel pour rester nettes.
+      var x = Math.round((i + 0.5) * pas - bl / 2);
+      var w = Math.max(1, Math.round(bl));
+      if (x < 0) { w += x; x = 0; }
+      if (x + w > W) w = W - x;
+      if (w > 0) g.drawImage(image, x, 0, w, H, x, 0, w, H);
+    }
+  }
+
+  /* Taille d'affichage : toute la largeur disponible, sans dépasser 75 % de
+     la hauteur de l'écran (tout l'écran en plein écran), proportions gardées. */
+  function ajuster() {
+    if (!image) return;
+    var plein = document.fullscreenElement === scene;
+    var dispoL = plein ? window.innerWidth : scene.clientWidth;
+    var dispoH = plein ? window.innerHeight : window.innerHeight * 0.75;
+    var k = Math.min(dispoL / image.width, dispoH / image.height);
+    toile.style.width = Math.floor(image.width * k) + 'px';
+    toile.style.height = Math.floor(image.height * k) + 'px';
+  }
+  window.addEventListener('resize', ajuster);
+  document.addEventListener('fullscreenchange', ajuster);
+
+  function majAffichage() {
+    nbVal.textContent = nb.value;
+    largVal.textContent = formatPct(largeurPct());
+    if (!image) return;
+    dessiner(toile, revelee);
+    elVisible.textContent = formatPct(fractionVisible() * 100);
+    elEnjeu.textContent = points();
+    elScore.textContent = score;
+    b.trouve.textContent = I18N.t('trouve').replace('{p}', points());
+    // Pendant la révélation, on fige les réglages : les points en jeu ne bougent plus.
+    reglages.setAttribute('aria-disabled', revelee ? 'true' : 'false');
+    nb.disabled = larg.disabled = revelee;
+    b.reveler.hidden = revelee;
+    b.trouve.hidden = b.rate.hidden = !revelee || compte;
+    b.cacher.hidden = !revelee;
+    b.exporter.hidden = revelee;
+    b.partager.hidden = revelee || !peutPartager;
+  }
+
+  function chargerFichier(f) {
+    if (!f) return;
+    var url = URL.createObjectURL(f);
+    var img = new Image();
+    img.onload = function () {
+      var k = Math.min(1, MAX_COTE / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas');
+      c.width = Math.round(img.naturalWidth * k);
+      c.height = Math.round(img.naturalHeight * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      image = c;
+      nomImage = (f.name || 'image').replace(/\.[^.]+$/, '');
+      revelee = false; compte = false;
+      vide.hidden = true;
+      toile.hidden = false;
+      scene.classList.add('chargee');
+      ajuster();
+      [b.charger, b.plein, b.zero].forEach(function (x) { x.hidden = false; });
+      majAffichage();
+    };
+    img.onerror = function () { URL.revokeObjectURL(url); alert(I18N.t('pasImage')); };
+    img.src = url;
+  }
+
+  function ouvrir() { fichier.value = ''; fichier.click(); }
+  document.getElementById('btn-charger-vide').addEventListener('click', ouvrir);
+  b.charger.addEventListener('click', ouvrir);
+  fichier.addEventListener('change', function () { chargerFichier(fichier.files[0]); });
+
+  // Glisser-déposer une image sur la scène, ou la coller (Ctrl+V).
+  ['dragenter', 'dragover'].forEach(function (t) {
+    scene.addEventListener(t, function (e) { e.preventDefault(); scene.classList.add('survol'); });
+  });
+  ['dragleave', 'drop'].forEach(function (t) {
+    scene.addEventListener(t, function () { scene.classList.remove('survol'); });
+  });
+  scene.addEventListener('drop', function (e) {
+    e.preventDefault();
+    var f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) chargerFichier(f);
+  });
+  document.addEventListener('paste', function (e) {
+    var items = (e.clipboardData && e.clipboardData.items) || [];
+    for (var i = 0; i < items.length; i++) {
+      if (items[i].type.indexOf('image/') === 0) { chargerFichier(items[i].getAsFile()); break; }
+    }
+  });
+
+  nb.addEventListener('input', majAffichage);
+  larg.addEventListener('input', majAffichage);
+
+  b.reveler.addEventListener('click', function () { revelee = true; majAffichage(); });
+  b.cacher.addEventListener('click', function () { revelee = false; compte = false; majAffichage(); });
+  function compter(gagne) {
+    if (gagne) score += points();
+    compte = true;
+    try { sessionStorage.setItem('tableau_cache_score', score); } catch (e) {}
+    majAffichage();
+  }
+  b.trouve.addEventListener('click', function () { compter(true); });
+  b.rate.addEventListener('click', function () { compter(false); });
+  b.zero.addEventListener('click', function () {
+    score = 0;
+    try { sessionStorage.removeItem('tableau_cache_score'); } catch (e) {}
+    elScore.textContent = 0;
+  });
+
+  b.plein.addEventListener('click', function () {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (scene.requestFullscreen) scene.requestFullscreen();
+  });
+
+  /* Export : l'image en bandes, à sa taille de travail, en PNG. */
+  function enPng(cb) {
+    var c = document.createElement('canvas');
+    dessiner(c, false);
+    c.toBlob(cb, 'image/png');
+  }
+  function nomExport() { return nomImage + '-tableau-cache.png'; }
+  b.exporter.addEventListener('click', function () {
+    enPng(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = nomExport();
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+    });
+  });
+
+  // Partage direct (téléphone surtout) quand le navigateur sait partager un fichier.
+  var peutPartager = false;
+  try {
+    peutPartager = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
+  } catch (e) {}
+  b.partager.addEventListener('click', function () {
+    enPng(function (blob) {
+      var f = new File([blob], nomExport(), { type: 'image/png' });
+      navigator.share({ files: [f] }).catch(function () {});
+    });
+  });
+
+  majAffichage();
+})();
+</script>
+</main>
+
+  <script src="../retours.js" defer></script>
+</body>
+</html>
