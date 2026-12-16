@@ -63,14 +63,9 @@
   .tc-onglet[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-txt, #fff); }
   .tc-niveaux { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2); }
   .tc-niveaux [aria-pressed="true"] { border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
-  .tc-preparation { margin-top: var(--sp-5); }
+  .tc-preparation { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: 1px solid var(--bordure); }
   .tc-etiquette { text-align: center; margin: var(--sp-4) 0 var(--sp-2); font-weight: 700; }
   .tc-preparation .illusion__commandes { justify-content: center; margin-top: var(--sp-5); }
-  #btn-lancer { min-height: 56px; padding: 0 var(--sp-6); font-size: var(--fs-400); }
-  body.jouer:not(.preparation) #preparation { display: none; }
-  body.preparation #scene, body.preparation #pct, body.preparation #legende,
-  body.preparation #progres, body.preparation #reponses, body.preparation #saisie,
-  body.preparation #verdict, body.preparation #btn-suivante { display: none !important; }
   .tc-progres { text-align: center; margin: var(--sp-3) 0; font-size: var(--fs-300); color: var(--txt-secondaire); font-variant-numeric: tabular-nums; }
   .tc-reponses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
   .tc-reponses button { min-height: 52px; white-space: normal; text-align: center; }
@@ -90,7 +85,6 @@
   body.jouer #btn-partage-image, body.jouer #menu-image { display: none !important; }
   .tc-reseaux--centre { justify-content: center; }
   #menu-score[hidden], #btn-score[hidden] { display: none; }
-  body.preparation #btn-score, body.preparation #menu-score { display: none !important; }
   @media (max-width: 480px) { .tc-reponses { grid-template-columns: 1fr; } }
   .tc-reglages {
     display: grid;
@@ -150,19 +144,6 @@
   <input type="file" id="fichier" accept="image/*" hidden>
 
   <div id="mode-jouer">
-    <div class="tc-preparation" id="preparation">
-      <p class="tc-etiquette" data-i18n="theme">Thème</p>
-      <div class="tc-niveaux" id="categories" role="group" aria-label="Thème"></div>
-      <p class="tc-etiquette" data-i18n="niveau">Niveau</p>
-      <div class="tc-niveaux" role="group" aria-label="Niveau">
-        <button type="button" class="illusion__btn" data-niveau="facile" aria-pressed="false" data-i18n="facile">Facile</button>
-        <button type="button" class="illusion__btn" data-niveau="moyen" aria-pressed="true" data-i18n="moyen">Moyen</button>
-        <button type="button" class="illusion__btn" data-niveau="difficile" aria-pressed="false" data-i18n="difficile">Difficile</button>
-      </div>
-      <div class="illusion__commandes">
-        <button type="button" class="illusion__btn illusion__btn--plein" id="btn-lancer" data-i18n="lancer">Lancer la partie (10 images)</button>
-      </div>
-    </div>
     <p class="tc-progres" id="progres"></p>
     <div class="tc-reponses" id="reponses"></div>
     <form class="tc-saisie" id="saisie" hidden autocomplete="off">
@@ -181,6 +162,19 @@
       <button type="button" class="illusion__btn" data-score="bluesky">Bluesky</button>
       <button type="button" class="illusion__btn" data-score="facebook">Facebook</button>
       <button type="button" class="illusion__btn" data-score="copier" data-i18n="copierScore">Copier le message</button>
+    </div>
+    <div class="tc-preparation" id="preparation">
+      <p class="tc-etiquette" data-i18n="theme">Thème</p>
+      <div class="tc-niveaux" id="categories" role="group" aria-label="Thème"></div>
+      <p class="tc-etiquette" data-i18n="niveau">Niveau</p>
+      <div class="tc-niveaux" role="group" aria-label="Niveau">
+        <button type="button" class="illusion__btn" data-niveau="facile" aria-pressed="false" data-i18n="facile">Facile</button>
+        <button type="button" class="illusion__btn" data-niveau="moyen" aria-pressed="true" data-i18n="moyen">Moyen</button>
+        <button type="button" class="illusion__btn" data-niveau="difficile" aria-pressed="false" data-i18n="difficile">Difficile</button>
+      </div>
+      <div class="illusion__commandes">
+        <button type="button" class="illusion__btn" id="btn-lancer" data-i18n="lancer">Lancer la partie (10 images)</button>
+      </div>
     </div>
   </div>
 
@@ -982,7 +976,7 @@ I18N.register({
   }
   btnSuivante.addEventListener('click', function () {
     if (rang + 1 >= ordre.length && !btnSuivante.dataset.fin) {
-      // Fin de partie : le bilan, puis « Nouvelle partie » ramène aux réglages.
+      // Fin de partie : le bilan, puis « Nouvelle partie » relance avec les mêmes réglages.
       elReponses.innerHTML = ''; elSaisie.hidden = true;
       elVerdict.textContent = I18N.t('fin').replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', ordre.length);
       elProgres.textContent = '';
@@ -1034,6 +1028,7 @@ I18N.register({
     bt.addEventListener('click', function () {
       categorie = c;
       Array.prototype.forEach.call(elCategories.children, function (x) { x.setAttribute('aria-pressed', String(x === bt)); });
+      reglagesChanges();
     });
     elCategories.appendChild(bt);
   });
@@ -1043,20 +1038,24 @@ I18N.register({
       Array.prototype.forEach.call(document.querySelectorAll('[data-niveau]'), function (x) {
         x.setAttribute('aria-pressed', String(x === bt));
       });
+      reglagesChanges();
     });
   });
 
-  /* Avant chaque partie : on choisit le thème et le niveau, puis on lance
-     les 10 images. */
+  /* Une partie démarre tout de suite (thème et niveau en cours). On peut
+     changer le thème et le niveau à tout moment : « Lancer la partie »
+     repart alors de zéro avec ces réglages. */
+  var btnLancer = document.getElementById('btn-lancer');
+  // Réglages modifiés : le bouton « Lancer la partie » passe au premier plan.
+  function reglagesChanges() { btnLancer.classList.add('illusion__btn--plein'); }
   function preparer() {
+    btnLancer.classList.remove('illusion__btn--plein');
     delete btnSuivante.dataset.fin;
     btnScore.hidden = true; menuScore.hidden = true; btnScore.setAttribute('aria-expanded', 'false');
-    document.body.classList.add('preparation');
-    document.getElementById('btn-lancer').focus();
-  }
-  document.getElementById('btn-lancer').addEventListener('click', function () {
-    document.body.classList.remove('preparation');
     nouvellePartie();
+  }
+  btnLancer.addEventListener('click', function () {
+    preparer();
     ajuster();
   });
 
@@ -1068,7 +1067,6 @@ I18N.register({
     menuImage.hidden = true; note.hidden = true;
     if (jouer) preparer();
     else {
-      document.body.classList.remove('preparation');
       // En mode Créer, on repart des bandes visibles et des réglages libres.
       revelee = false; compte = false; enCours = null; choix.value = '';
       nb.value = 15; larg.value = 5; pos.value = 50;
@@ -1078,7 +1076,7 @@ I18N.register({
   ongletJouer.addEventListener('click', function () { if (modeJouer.hidden) choisirMode(true); });
   ongletCreer.addEventListener('click', function () { if (modeCreer.hidden) choisirMode(false); });
 
-  // Le jeu s'ouvre directement sur Jouer : choix du thème et du niveau (moyen par défaut).
+  // Le jeu s'ouvre directement sur une partie (tous thèmes, niveau moyen).
   choisirMode(true);
 
   majAffichage();
