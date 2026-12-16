@@ -891,8 +891,33 @@ I18N.register({
       return categorie === 'tout' || TABLEAUX[i][4] === categorie;
     });
   }
+  /* Pas les mêmes images d'une partie à l'autre : le navigateur retient
+     celles déjà tirées. Quand il n'en reste plus assez de nouvelles dans le
+     thème, on complète avec des déjà vues et le thème repart de zéro. */
+  var CLE_VUES = 'entre-les-lignes-vues';
+  function lireVues() {
+    try { return JSON.parse(localStorage.getItem(CLE_VUES)) || []; } catch (e) { return []; }
+  }
+  function tirer() {
+    var vues = lireVues();
+    var pool = lot();
+    var nouvelles = melange(pool.filter(function (i) { return vues.indexOf(TABLEAUX[i][0]) < 0; }));
+    var choix = nouvelles.slice(0, PARTIE);
+    if (choix.length < PARTIE) {
+      // Thème épuisé : on oublie ses images et on complète.
+      var dansPool = pool.map(function (i) { return TABLEAUX[i][0]; });
+      vues = vues.filter(function (v) { return dansPool.indexOf(v) < 0; });
+      // On complète en évitant d'abord les images de la partie précédente.
+      var reste = melange(pool.filter(function (i) { return choix.indexOf(i) < 0; }));
+      reste.sort(function (x, y) { return (ordre.indexOf(x) >= 0) - (ordre.indexOf(y) >= 0); });
+      choix = choix.concat(reste.slice(0, PARTIE - choix.length));
+    }
+    choix.forEach(function (i) { if (vues.indexOf(TABLEAUX[i][0]) < 0) vues.push(TABLEAUX[i][0]); });
+    try { localStorage.setItem(CLE_VUES, JSON.stringify(vues)); } catch (e) {}
+    return choix;
+  }
   function nouvellePartie() {
-    ordre = melange(lot()).slice(0, PARTIE);
+    ordre = tirer();
     rang = 0; scoreJeu = 0; trouvees = 0; resultats = [];
     poserImage();
   }
