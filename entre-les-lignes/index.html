@@ -54,6 +54,21 @@
   .tc-credits { margin-top: var(--sp-6); font-size: var(--fs-200); color: var(--txt-secondaire); user-select: text; }
   .tc-credits summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .tc-credits ul { margin: var(--sp-2) 0 0 var(--sp-5); }
+  .tc-accueil { display: none; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin: var(--sp-5) 0; }
+  body.accueil .tc-accueil { display: grid; }
+  body.accueil .tc-onglets, body.accueil #scene, body.accueil #pct, body.accueil #legende,
+  body.accueil #mode-jouer, body.accueil #mode-creer, body.accueil #btn-partage-image { display: none !important; }
+  .tc-carte-choix {
+    display: flex; flex-direction: column; gap: var(--sp-2); text-align: left;
+    padding: var(--sp-5); min-height: 160px; cursor: pointer;
+    border: 1px solid var(--bordure); border-radius: var(--radius);
+    background: #000 repeating-linear-gradient(90deg, transparent 0 34px, rgba(255,255,255,.55) 34px 37px);
+    color: #fff; font: inherit;
+  }
+  .tc-carte-choix:hover { outline: 3px solid var(--acc); }
+  .tc-carte-choix__titre { font-size: var(--fs-600); font-weight: 800; background: #000; align-self: flex-start; padding: 0 var(--sp-2); }
+  .tc-carte-choix__desc { font-size: var(--fs-300); background: #000; align-self: flex-start; padding: 2px var(--sp-2); }
+  @media (max-width: 560px) { .tc-accueil { grid-template-columns: 1fr; } }
   .tc-onglets { display: flex; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
   .tc-onglet {
     min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--radius-pill);
@@ -63,12 +78,20 @@
   .tc-onglet[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-txt, #fff); }
   .tc-niveaux { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2); }
   .tc-niveaux [aria-pressed="true"] { border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .tc-categories { margin-bottom: var(--sp-3); }
   .tc-progres { text-align: center; margin: var(--sp-3) 0; font-size: var(--fs-300); color: var(--txt-secondaire); font-variant-numeric: tabular-nums; }
   .tc-reponses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
   .tc-reponses button { min-height: 52px; white-space: normal; text-align: center; }
   .tc-reponses .juste { background: #1a7f5a; border-color: #1a7f5a; color: #fff; }
   .tc-reponses .faux { background: #b3261e; border-color: #b3261e; color: #fff; }
   .tc-reponses button:disabled { cursor: default; }
+  .tc-saisie { display: flex; flex-wrap: wrap; gap: var(--sp-3); }
+  .tc-saisie[hidden] { display: none; }
+  .tc-saisie input {
+    flex: 1 1 220px; min-height: 48px; padding: 0 var(--sp-3);
+    border: 1px solid var(--bordure); border-radius: var(--radius);
+    background: var(--surface); color: var(--txt); font: inherit; font-size: var(--fs-400); user-select: text;
+  }
   .tc-verdict { text-align: center; margin-top: var(--sp-3); font-size: var(--fs-400); font-weight: 700; }
   .tc-verdict[hidden], #mode-jouer[hidden], #mode-creer[hidden] { display: none; }
   #mode-jouer .illusion__commandes { justify-content: center; }
@@ -116,6 +139,17 @@
 
   <h1 data-i18n="pageTitle">Entre les lignes</h1>
 
+  <div class="tc-accueil" id="accueil">
+    <button type="button" class="tc-carte-choix" id="choix-jouer">
+      <span class="tc-carte-choix__titre" data-i18n="jouer">Jouer</span>
+      <span class="tc-carte-choix__desc" data-i18n="jouerDesc">10 images cachées entre les lignes : saurez-vous les reconnaître ?</span>
+    </button>
+    <button type="button" class="tc-carte-choix" id="choix-creer">
+      <span class="tc-carte-choix__titre" data-i18n="creerVotre">Créer votre image</span>
+      <span class="tc-carte-choix__desc" data-i18n="creerDesc">Cachez une image entre quelques lignes et lancez le défi.</span>
+    </button>
+  </div>
+
   <div class="tc-onglets">
     <button type="button" class="tc-onglet" id="onglet-jouer" aria-pressed="true" data-i18n="jouer">Jouer</button>
     <button type="button" class="tc-onglet" id="onglet-creer" aria-pressed="false" data-i18n="creer">Créer</button>
@@ -132,6 +166,7 @@
   <input type="file" id="fichier" accept="image/*" hidden>
 
   <div id="mode-jouer">
+    <div class="tc-niveaux tc-categories" id="categories" role="group" aria-label="Catégorie"></div>
     <div class="tc-niveaux" role="group" aria-label="Niveau">
       <button type="button" class="illusion__btn" data-niveau="facile" aria-pressed="false" data-i18n="facile">Facile</button>
       <button type="button" class="illusion__btn" data-niveau="moyen" aria-pressed="true" data-i18n="moyen">Moyen</button>
@@ -139,6 +174,11 @@
     </div>
     <p class="tc-progres" id="progres"></p>
     <div class="tc-reponses" id="reponses"></div>
+    <form class="tc-saisie" id="saisie" hidden autocomplete="off">
+      <input type="text" id="saisie-texte" data-i18n-placeholder="saisiePh" placeholder="Qu'est-ce que c'est ?" aria-label="Votre réponse">
+      <button type="submit" class="illusion__btn illusion__btn--plein" data-i18n="valider">Valider</button>
+      <button type="button" class="illusion__btn" id="btn-passer" data-i18n="passer">Je passe</button>
+    </form>
     <p class="tc-verdict" id="verdict" role="status" hidden></p>
     <div class="illusion__commandes">
       <button type="button" class="illusion__btn illusion__btn--plein" id="btn-suivante" hidden></button>
@@ -229,7 +269,11 @@ I18N.register({
         exporter: "Exporter l'image", partager: "Partager", zero: "Score à zéro",
         pasImage: "Ce fichier n'est pas une image lisible.",
         choix: "Choisir une image célèbre…", hasard: "Une image au hasard",
-        grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages", jouer: "Jouer", creer: "Créer", facile: "Facile", moyen: "Moyen", difficile: "Difficile",
+        grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages",
+        tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer", creerVotre: "Créer votre image",
+        jouerDesc: "10 images cachées entre les lignes : saurez-vous les reconnaître ?",
+        creerDesc: "Cachez une image entre quelques lignes et lancez le défi.", facile: "Facile", moyen: "Moyen", difficile: "Difficile",
+        saisiePh: "Qu'est-ce que c'est ?", valider: "Valider", passer: "Je passe",
         progres: "Image {i} sur {n} · Score : {s}", bravo: "Bravo ! +{p} points", rate2: "Raté, c'était : {t}",
         suivante: "Image suivante", resultats: "Voir le score", fin: "Partie terminée : {s} points. Images trouvées : {j} sur {n}.", rejouer: "Rejouer",
         credits: "Crédits des images", creditsIntro: "Images de Wikimedia Commons, dans le domaine public ou sous licence Creative Commons.",
@@ -247,7 +291,11 @@ I18N.register({
         exporter: "Export the image", partager: "Share", zero: "Reset score",
         pasImage: "This file is not a readable image.",
         choix: "Pick a famous picture…", hasard: "A random picture",
-        grpTableaux: "Paintings", grpImages: "Places, photos and people", jouer: "Play", creer: "Create", facile: "Easy", moyen: "Medium", difficile: "Hard",
+        grpTableaux: "Paintings", grpImages: "Places, photos and people",
+        tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create", creerVotre: "Create your picture",
+        jouerDesc: "10 pictures hidden between the lines: can you recognise them?",
+        creerDesc: "Hide a picture between a few lines and challenge your friends.", facile: "Easy", moyen: "Medium", difficile: "Hard",
+        saisiePh: "What is it?", valider: "Submit", passer: "Skip",
         progres: "Picture {i} of {n} · Score: {s}", bravo: "Well done! +{p} points", rate2: "Missed, it was: {t}",
         suivante: "Next picture", resultats: "See the score", fin: "Game over: {s} points. Pictures found: {j} of {n}.", rejouer: "Play again",
         credits: "Image credits", creditsIntro: "Images from Wikimedia Commons, in the public domain or under a Creative Commons licence.",
@@ -414,53 +462,139 @@ I18N.register({
     img.src = url;
   }
 
-  /* 15 tableaux célèbres du domaine public (Wikimedia Commons), rangés dans
-     tableaux/, pour qui n'a pas d'image sous la main. Le menu ne montre que
+  /* 108 images célèbres libres (Wikimedia Commons : domaine public ou
+     Creative Commons), les tableaux dans tableaux/ et les autres dans
+     celebres/, pour qui n'a pas d'image sous la main. Le dernier champ est
+     la catégorie, utilisée par le mode Jouer et par les groupes du menu. Le menu ne montre que
      les titres (pas de vignette) : on peut choisir devant le public sans
      dévoiler l'image. Le titre s'affiche sous l'image une fois révélée. */
   var TABLEAUX = [
-    ['tableaux/joconde', 'La Joconde', 'Mona Lisa', 'Léonard de Vinci, vers 1503-1519'],
-    ['tableaux/nuit-etoilee', 'La Nuit étoilée', 'The Starry Night', 'Vincent van Gogh, 1889'],
-    ['tableaux/jeune-fille-perle', 'La Jeune Fille à la perle', 'Girl with a Pearl Earring', 'Johannes Vermeer, vers 1665'],
-    ['tableaux/le-cri', 'Le Cri', 'The Scream', 'Edvard Munch, 1893'],
-    ['tableaux/la-vague', 'La Grande Vague de Kanagawa', 'The Great Wave off Kanagawa', 'Hokusai, vers 1831'],
-    ['tableaux/naissance-venus', 'La Naissance de Vénus', 'The Birth of Venus', 'Sandro Botticelli, vers 1485'],
-    ['tableaux/tournesols', 'Les Tournesols', 'Sunflowers', 'Vincent van Gogh, 1888'],
-    ['tableaux/impression-soleil-levant', 'Impression, soleil levant', 'Impression, Sunrise', 'Claude Monet, 1872'],
-    ['tableaux/liberte-guidant-le-peuple', 'La Liberté guidant le peuple', 'Liberty Leading the People', 'Eugène Delacroix, 1830'],
-    ['tableaux/le-baiser', 'Le Baiser', 'The Kiss', 'Gustav Klimt, 1908-1909'],
-    ['tableaux/american-gothic', 'American Gothic', 'American Gothic', 'Grant Wood, 1930'],
-    ['tableaux/creation-adam', 'La Création d\'Adam', 'The Creation of Adam', 'Michel-Ange, vers 1512'],
-    ['tableaux/glaneuses', 'Des glaneuses', 'The Gleaners', 'Jean-François Millet, 1857'],
-    ['tableaux/ronde-de-nuit', 'La Ronde de nuit', 'The Night Watch', 'Rembrandt, 1642'],
-    ['tableaux/autoportrait-van-gogh', 'Autoportrait', 'Self-Portrait', 'Vincent van Gogh, 1889'],
+    ['tableaux/joconde', 'La Joconde', 'Mona Lisa', 'Léonard de Vinci, vers 1503-1519', 'tableaux'],
+    ['tableaux/nuit-etoilee', 'La Nuit étoilée', 'The Starry Night', 'Vincent van Gogh, 1889', 'tableaux'],
+    ['tableaux/jeune-fille-perle', 'La Jeune Fille à la perle', 'Girl with a Pearl Earring', 'Johannes Vermeer, vers 1665', 'tableaux'],
+    ['tableaux/le-cri', 'Le Cri', 'The Scream', 'Edvard Munch, 1893', 'tableaux'],
+    ['tableaux/la-vague', 'La Grande Vague de Kanagawa', 'The Great Wave off Kanagawa', 'Hokusai, vers 1831', 'tableaux'],
+    ['tableaux/naissance-venus', 'La Naissance de Vénus', 'The Birth of Venus', 'Sandro Botticelli, vers 1485', 'tableaux'],
+    ['tableaux/tournesols', 'Les Tournesols', 'Sunflowers', 'Vincent van Gogh, 1888', 'tableaux'],
+    ['tableaux/impression-soleil-levant', 'Impression, soleil levant', 'Impression, Sunrise', 'Claude Monet, 1872', 'tableaux'],
+    ['tableaux/liberte-guidant-le-peuple', 'La Liberté guidant le peuple', 'Liberty Leading the People', 'Eugène Delacroix, 1830', 'tableaux'],
+    ['tableaux/le-baiser', 'Le Baiser', 'The Kiss', 'Gustav Klimt, 1908-1909', 'tableaux'],
+    ['tableaux/american-gothic', 'American Gothic', 'American Gothic', 'Grant Wood, 1930', 'tableaux'],
+    ['tableaux/creation-adam', 'La Création d\'Adam', 'The Creation of Adam', 'Michel-Ange, vers 1512', 'tableaux'],
+    ['tableaux/glaneuses', 'Des glaneuses', 'The Gleaners', 'Jean-François Millet, 1857', 'tableaux'],
+    ['tableaux/ronde-de-nuit', 'La Ronde de nuit', 'The Night Watch', 'Rembrandt, 1642', 'tableaux'],
+    ['tableaux/autoportrait-van-gogh', 'Autoportrait', 'Self-Portrait', 'Vincent van Gogh, 1889', 'tableaux'],
     // Images célèbres libres de droits (Wikimedia Commons) : domaine public ou licence Creative Commons, auteur crédité.
-    ['celebres/terre-lune', 'Le Lever de Terre', 'Earthrise', 'Bill Anders, NASA, 1968'],
-    ['celebres/homme-sur-la-lune', 'Buzz Aldrin sur la Lune', 'Buzz Aldrin on the Moon', 'Neil Armstrong, NASA, 1969'],
-    ['celebres/la-terre', 'La Bille bleue', 'The Blue Marble', 'Équipage d\'Apollo 17, NASA, 1972'],
-    ['celebres/einstein', 'Albert Einstein', 'Albert Einstein', 'Orren Jack Turner, 1947'],
-    ['celebres/tour-eiffel', 'La tour Eiffel', 'The Eiffel Tower', 'Benh Lieu Song'],
-    ['celebres/statue-liberte', 'La statue de la Liberté', 'The Statue of Liberty', 'Elcobbola'],
-    ['celebres/taj-mahal', 'Le Taj Mahal', 'The Taj Mahal', 'Yann (CC BY-SA 4.0)'],
-    ['celebres/pyramides', 'Les pyramides de Gizeh', 'The Pyramids of Giza', 'Ricardo Liberato (CC BY-SA 2.0)'],
-    ['celebres/colisee', 'Le Colisée', 'The Colosseum', 'FeaturedPics (CC BY-SA 4.0)'],
-    ['celebres/tour-de-pise', 'La tour de Pise', 'The Leaning Tower of Pisa', 'Saffron Blaze (CC BY-SA 3.0)'],
-    ['celebres/big-ben', 'Big Ben', 'Big Ben', 'Diliff (CC BY 2.5)'],
-    ['celebres/mont-saint-michel', 'Le Mont-Saint-Michel', 'Mont-Saint-Michel', 'Amaustan (CC BY-SA 4.0)'],
-    ['celebres/christ-redempteur', 'Le Christ rédempteur à Rio', 'Christ the Redeemer, Rio', 'Artyominc (CC BY-SA 3.0)'],
-    ['celebres/lion', 'Un lion', 'A lion', 'Kevin Pluck (CC BY 2.0)'],
-    ['celebres/panda', 'Un panda géant', 'A giant panda', 'J. Patrick Fischer (CC BY-SA 3.0)']
+    ['celebres/terre-lune', 'Le Lever de Terre', 'Earthrise', 'Bill Anders, NASA, 1968', 'espace'],
+    ['celebres/homme-sur-la-lune', 'Buzz Aldrin sur la Lune', 'Buzz Aldrin on the Moon', 'Neil Armstrong, NASA, 1969', 'espace'],
+    ['celebres/la-terre', 'La Bille bleue', 'The Blue Marble', 'Équipage d\'Apollo 17, NASA, 1972', 'espace'],
+    ['celebres/einstein', 'Albert Einstein', 'Albert Einstein', 'Orren Jack Turner, 1947', 'celebrites'],
+    ['celebres/tour-eiffel', 'La tour Eiffel', 'The Eiffel Tower', 'Benh Lieu Song', 'monuments'],
+    ['celebres/statue-liberte', 'La statue de la Liberté', 'The Statue of Liberty', 'Elcobbola', 'monuments'],
+    ['celebres/taj-mahal', 'Le Taj Mahal', 'The Taj Mahal', 'Yann (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/pyramides', 'Les pyramides de Gizeh', 'The Pyramids of Giza', 'Ricardo Liberato (CC BY-SA 2.0)', 'monuments'],
+    ['celebres/colisee', 'Le Colisée', 'The Colosseum', 'FeaturedPics (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/tour-de-pise', 'La tour de Pise', 'The Leaning Tower of Pisa', 'Saffron Blaze (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/big-ben', 'Big Ben', 'Big Ben', 'Diliff (CC BY 2.5)', 'monuments'],
+    ['celebres/mont-saint-michel', 'Le Mont-Saint-Michel', 'Mont-Saint-Michel', 'Amaustan (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/christ-redempteur', 'Le Christ rédempteur à Rio', 'Christ the Redeemer, Rio', 'Artyominc (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/lion', 'Un lion', 'A lion', 'Kevin Pluck (CC BY 2.0)', 'animaux'],
+    ['celebres/panda', 'Un panda géant', 'A giant panda', 'J. Patrick Fischer (CC BY-SA 3.0)', 'animaux'],
+    ['tableaux/radeau-meduse', 'Le Radeau de la Méduse', 'The Raft of the Medusa', 'Théodore Géricault, 1818-1819', 'tableaux'],
+    ['tableaux/dejeuner-sur-l-herbe', 'Le Déjeuner sur l\'herbe', 'Luncheon on the Grass', 'Édouard Manet, 1863', 'tableaux'],
+    ['tableaux/sacre-napoleon', 'Le Sacre de Napoléon', 'The Coronation of Napoleon', 'Jacques-Louis David, 1805-1807', 'tableaux'],
+    ['tableaux/la-cene', 'La Cène', 'The Last Supper', 'Léonard de Vinci, vers 1495-1498', 'tableaux'],
+    ['tableaux/menines', 'Les Ménines', 'Las Meninas', 'Diego Velázquez, 1656', 'tableaux'],
+    ['tableaux/chambre-arles', 'La Chambre à Arles', 'Bedroom in Arles', 'Vincent van Gogh, 1888', 'tableaux'],
+    ['tableaux/laitiere', 'La Laitière', 'The Milkmaid', 'Johannes Vermeer, vers 1658', 'tableaux'],
+    ['tableaux/grande-jatte', 'Un dimanche après-midi à l\'île de la Grande Jatte', 'A Sunday Afternoon on the Island of La Grande Jatte', 'Georges Seurat, 1884-1886', 'tableaux'],
+    ['tableaux/moulin-galette', 'Bal du moulin de la Galette', 'Dance at Le Moulin de la Galette', 'Auguste Renoir, 1876', 'tableaux'],
+    ['tableaux/tres-de-mayo', 'Tres de Mayo', 'The Third of May 1808', 'Francisco de Goya, 1814', 'tableaux'],
+    ['tableaux/homme-vitruve', 'L\'Homme de Vitruve', 'Vitruvian Man', 'Léonard de Vinci, vers 1490', 'tableaux'],
+    ['tableaux/chasseurs-neige', 'Les Chasseurs dans la neige', 'The Hunters in the Snow', 'Pieter Bruegel l\'Ancien, 1565', 'tableaux'],
+    ['tableaux/tour-de-babel', 'La Tour de Babel', 'The Tower of Babel', 'Pieter Bruegel l\'Ancien, 1563', 'tableaux'],
+    ['tableaux/angelus', 'L\'Angélus', 'The Angelus', 'Jean-François Millet, 1857-1859', 'tableaux'],
+    ['tableaux/mere-whistler', 'La Mère de Whistler', 'Whistler\'s Mother', 'James McNeill Whistler, 1871', 'tableaux'],
+    ['tableaux/fuji-rouge', 'Le Fuji rouge', 'Red Fuji', 'Hokusai, vers 1831', 'tableaux'],
+    ['tableaux/serment-horaces', 'Le Serment des Horaces', 'Oath of the Horatii', 'Jacques-Louis David, 1784', 'tableaux'],
+    ['tableaux/jardin-delices', 'Le Jardin des délices', 'The Garden of Earthly Delights', 'Jérôme Bosch, vers 1500', 'tableaux'],
+    ['celebres/venus-milo', 'La Vénus de Milo', 'Venus de Milo', 'Livioandronico2013 (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/david-michel-ange', 'Le David de Michel-Ange', 'Michelangelo\'s David', 'Jörg Bittner Unna (CC BY 3.0)', 'monuments'],
+    ['celebres/penseur', 'Le Penseur de Rodin', 'Rodin\'s The Thinker', 'Kaisching (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/machu-picchu', 'Le Machu Picchu', 'Machu Picchu', 'Draceane (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/grande-muraille', 'La Grande Muraille de Chine', 'The Great Wall of China', 'Severin Stalder (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/stonehenge', 'Stonehenge', 'Stonehenge', 'garethwiscombe (CC BY 2.0)', 'monuments'],
+    ['celebres/sagrada-familia', 'La Sagrada Família', 'Sagrada Família', 'ProtoplasmaKid (CC BY 4.0)', 'monuments'],
+    ['celebres/opera-sydney', 'L\'Opéra de Sydney', 'Sydney Opera House', 'Matthew Field (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/arc-de-triomphe', 'L\'Arc de triomphe', 'The Arc de Triomphe', 'ZeusUpsistos (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/notre-dame', 'Notre-Dame de Paris', 'Notre-Dame de Paris', 'Domaine public (CC0)', 'monuments'],
+    ['celebres/golden-gate', 'Le Golden Gate Bridge', 'The Golden Gate Bridge', 'Frank Schulenburg (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/mont-fuji', 'Le mont Fuji', 'Mount Fuji', 'Suicasmo (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/tower-bridge', 'Le Tower Bridge', 'Tower Bridge', 'Fuzzypiggy (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/neuschwanstein', 'Le château de Neuschwanstein', 'Neuschwanstein Castle', 'AuHaidhausen (CC BY 4.0)', 'monuments'],
+    ['celebres/petra', 'Pétra', 'Petra', 'Azurfrog (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/moai', 'Les moaï de l\'île de Pâques', 'The moai of Easter Island', 'Ian Sewell (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/sphinx', 'Le Sphinx de Gizeh', 'The Great Sphinx of Giza', 'Domaine public (CC0)', 'monuments'],
+    ['celebres/saint-basile', 'La cathédrale Saint-Basile', 'Saint Basil\'s Cathedral', 'Tsy1980 (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/mont-rushmore', 'Le mont Rushmore', 'Mount Rushmore', 'Thomas Wolf, www.foto-tw.de (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/grand-canyon', 'Le Grand Canyon', 'The Grand Canyon', 'Lennart Sikkema (CC BY 3.0)', 'monuments'],
+    ['celebres/niagara', 'Les chutes du Niagara', 'Niagara Falls', 'Saffron Blaze (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/venise', 'Venise et le Grand Canal', 'Venice and the Grand Canal', 'Didier Descouens (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/parthenon', 'Le Parthénon', 'The Parthenon', 'Steve Swayne (CC BY 2.0)', 'monuments'],
+    ['celebres/angkor-vat', 'Angkor Vat', 'Angkor Wat', 'Bjørn Christian Tørrissen (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/versailles', 'Le château de Versailles', 'The Palace of Versailles', 'ToucanWings (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/pont-du-gard', 'Le pont du Gard', 'Pont du Gard', 'Benh Lieu Song (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/lincoln', 'Abraham Lincoln', 'Abraham Lincoln', 'Alexander Gardner, 1863', 'celebrites'],
+    ['celebres/chaplin', 'Charlie Chaplin', 'Charlie Chaplin', 'Domaine public', 'celebrites'],
+    ['celebres/mlk', 'Martin Luther King', 'Martin Luther King', 'Nationaal Archief, 1964 (CC0)', 'celebrites'],
+    ['celebres/gandhi', 'Gandhi', 'Gandhi', 'Elliott & Fry, 1931', 'celebrites'],
+    ['celebres/darwin', 'Charles Darwin', 'Charles Darwin', 'Domaine public', 'celebrites'],
+    ['celebres/marie-curie', 'Marie Curie', 'Marie Curie', 'Domaine public, vers 1920', 'celebrites'],
+    ['celebres/tesla', 'Nikola Tesla', 'Nikola Tesla', 'Napoleon Sarony, vers 1890', 'celebrites'],
+    ['celebres/churchill', 'Winston Churchill', 'Winston Churchill', 'Yousuf Karsh, 1941 (CC BY 2.0)', 'celebrites'],
+    ['celebres/kennedy', 'John F. Kennedy', 'John F. Kennedy', 'Maison-Blanche, domaine public', 'celebrites'],
+    ['celebres/obama', 'Barack Obama', 'Barack Obama', 'Pete Souza, Maison-Blanche, 2012', 'celebrites'],
+    ['celebres/marilyn', 'Marilyn Monroe', 'Marilyn Monroe', 'Domaine public, vers 1953', 'celebrites'],
+    ['celebres/elvis', 'Elvis Presley', 'Elvis Presley', 'MGM, 1957, domaine public', 'celebrites'],
+    ['celebres/audrey-hepburn', 'Audrey Hepburn', 'Audrey Hepburn', 'Domaine public, vers 1956', 'celebrites'],
+    ['celebres/frida-kahlo', 'Frida Kahlo', 'Frida Kahlo', 'Guillermo Kahlo, 1932', 'celebrites'],
+    ['celebres/mozart', 'Mozart', 'Mozart', 'Johann Nepomuk della Croce, vers 1780', 'celebrites'],
+    ['celebres/napoleon', 'Napoléon', 'Napoleon', 'Jacques-Louis David, 1812', 'celebrites'],
+    ['celebres/victor-hugo', 'Victor Hugo', 'Victor Hugo', 'Étienne Carjat, 1876', 'celebrites'],
+    ['celebres/beethoven', 'Beethoven', 'Beethoven', 'Joseph Karl Stieler, 1820', 'celebrites'],
+    ['celebres/piliers-creation', 'Les Piliers de la création', 'The Pillars of Creation', 'NASA, ESA, Hubble, 1995', 'espace'],
+    ['celebres/saturne', 'Saturne', 'Saturn', 'NASA, Cassini', 'espace'],
+    ['celebres/jupiter', 'Jupiter', 'Jupiter', 'NASA, ESA, Hubble (OPAL), 2024', 'espace'],
+    ['celebres/lune', 'La pleine Lune', 'The full Moon', 'Gregory H. Revera (CC BY-SA 3.0)', 'espace'],
+    ['celebres/iss', 'La Station spatiale internationale', 'The International Space Station', 'NASA, 2021', 'espace'],
+    ['celebres/navette', 'Le décollage d\'une navette spatiale', 'A Space Shuttle launch', 'NASA, 2007', 'espace'],
+    ['celebres/mars', 'La planète Mars', 'The planet Mars', 'Kevin M. Gill (CC BY 2.0)', 'espace'],
+    ['celebres/tigre', 'Un tigre', 'A tiger', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/elephant', 'Un éléphant', 'An elephant', 'Giles Laurent (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/manchot', 'Des manchots empereurs', 'Emperor penguins', 'Ian Duffy (CC BY 2.0)', 'animaux'],
+    ['celebres/koala', 'Un koala', 'A koala', 'Diliff (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/flamant-rose', 'Des flamants roses', 'Flamingos', 'Giles Laurent (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/chouette', 'Une chouette effraie', 'A barn owl', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/ours-polaire', 'Un ours polaire', 'A polar bear', 'Alan Wilson (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/gorille', 'Un gorille', 'A gorilla', 'Thurundir (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/renard', 'Un renard roux', 'A red fox', 'ClaudiaTen (CC BY-SA 4.0)', 'animaux']
   ];
   var choix = document.getElementById('choix');
   var legende = document.getElementById('legende');
   var enCours = null;   // tableau célèbre affiché (null pour une image chargée)
   var en = document.documentElement.lang === 'en';
   var groupes = {};
+  // Les groupes du menu, dans l'ordre des catégories du mode Jouer.
+  ['tableaux', 'celebrites', 'monuments', 'espace', 'animaux'].forEach(function (c) {
+    groupes[c] = document.createElement('optgroup');
+    groupes[c].label = I18N.t(c);
+    choix.appendChild(groupes[c]);
+  });
   TABLEAUX.forEach(function (t, i) {
-    var dossier = t[0].split('/')[0];
+    var dossier = t[4];
     if (!groupes[dossier]) {
       groupes[dossier] = document.createElement('optgroup');
-      groupes[dossier].label = I18N.t(dossier === 'tableaux' ? 'grpTableaux' : 'grpImages');
+      groupes[dossier].label = I18N.t(dossier);
       choix.appendChild(groupes[dossier]);
     }
     var o = document.createElement('option');
@@ -657,7 +791,7 @@ I18N.register({
   });
 
   /* Mode « Jouer » (par défaut) : une partie de 10 images tirées au hasard
-     parmi les 30 du menu, sans doublon. Le niveau règle les bandes :
+     dans la catégorie choisie (ou dans tout le menu), sans doublon. Le niveau règle les bandes :
      facile 25 bandes de 1 % (25 % visible), moyen 15 bandes de 0,5 % (7,5 %,
      comme le Van Gogh), difficile 10 bandes de 0,3 % (3 %). Les bandes sont
      posées à un endroit au hasard à chaque image. On choisit parmi quatre
@@ -665,6 +799,8 @@ I18N.register({
      par le pourcentage visible : 4, 13 ou 33). */
   var NIVEAUX = { facile: [25, 10], moyen: [15, 5], difficile: [10, 3] };
   var PARTIE = 10;
+  var CATEGORIES = ['tout', 'tableaux', 'celebrites', 'monuments', 'espace', 'animaux'];
+  var categorie = 'tout';
   var niveau = 'moyen', ordre = [], rang = 0, scoreJeu = 0, trouvees = 0, repondu = false;
   var modeJouer = document.getElementById('mode-jouer');
   var modeCreer = document.getElementById('mode-creer');
@@ -674,6 +810,8 @@ I18N.register({
   var elReponses = document.getElementById('reponses');
   var elVerdict = document.getElementById('verdict');
   var btnSuivante = document.getElementById('btn-suivante');
+  var elSaisie = document.getElementById('saisie');
+  var elSaisieTexte = document.getElementById('saisie-texte');
 
   function melange(a) {
     for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[k]; a[k] = x; }
@@ -681,10 +819,16 @@ I18N.register({
   }
   function titre(t) { return en ? t[2] : t[1]; }
   function majProgres() {
-    elProgres.textContent = I18N.t('progres').replace('{i}', Math.min(rang + 1, PARTIE)).replace('{n}', PARTIE).replace('{s}', scoreJeu);
+    elProgres.textContent = I18N.t('progres').replace('{i}', Math.min(rang + 1, ordre.length)).replace('{n}', ordre.length).replace('{s}', scoreJeu);
+  }
+  // Les images de la catégorie choisie (toutes pour « Tout »).
+  function lot() {
+    return TABLEAUX.map(function (t, i) { return i; }).filter(function (i) {
+      return categorie === 'tout' || TABLEAUX[i][4] === categorie;
+    });
   }
   function nouvellePartie() {
-    ordre = melange(TABLEAUX.map(function (t, i) { return i; })).slice(0, PARTIE);
+    ordre = melange(lot()).slice(0, PARTIE);
     rang = 0; scoreJeu = 0; trouvees = 0;
     poserImage();
   }
@@ -696,9 +840,19 @@ I18N.register({
     elReponses.innerHTML = '';
     majProgres();
     var juste = ordre[rang];
+    var libre = niveau === 'difficile';
+    elSaisie.hidden = true;
     chargerTableau(juste, function () {
+      if (libre) {
+        // En difficile, pas de propositions : on écrit sa réponse.
+        elSaisieTexte.value = ''; elSaisieTexte.disabled = false;
+        elSaisie.hidden = false; elSaisieTexte.focus();
+        return;
+      }
       // Trois mauvaises réponses prises au hasard, puis les quatre mélangées.
-      var autres = melange(TABLEAUX.map(function (t, i) { return i; }).filter(function (i) { return i !== juste; })).slice(0, 3);
+      // Les mauvaises réponses viennent de la même catégorie quand c'est possible.
+      var pris = lot().length >= 4 ? lot() : TABLEAUX.map(function (t, i) { return i; });
+      var autres = melange(pris.filter(function (i) { return i !== juste; })).slice(0, 3);
       melange(autres.concat([juste])).forEach(function (i) {
         var bt = document.createElement('button');
         bt.type = 'button'; bt.className = 'illusion__btn';
@@ -708,6 +862,87 @@ I18N.register({
       });
     });
   }
+  /* Réponse écrite (niveau difficile) : on compare sans accents, sans
+     majuscules ni petits mots, avec une ou deux fautes de frappe tolérées.
+     Sont acceptés le titre français, le titre anglais et les mots-clés de
+     MOTS (par exemple « mona lisa » ou « van gogh »). */
+  var MOTS = {
+    'joconde': ['joconde', 'mona lisa', 'monna lisa'], 'nuit-etoilee': ['nuit etoilee', 'starry night'],
+    'jeune-fille-perle': ['jeune fille a la perle', 'perle'], 'le-cri': ['cri', 'munch'],
+    'la-vague': ['vague', 'kanagawa', 'hokusai'], 'naissance-venus': ['venus', 'botticelli'],
+    'tournesols': ['tournesol'], 'impression-soleil-levant': ['impression', 'soleil levant'],
+    'liberte-guidant-le-peuple': ['liberte guidant', 'delacroix'], 'le-baiser': ['baiser', 'klimt'],
+    'american-gothic': ['american gothic', 'gothique americain'], 'creation-adam': ['creation d adam', 'adam'],
+    'glaneuses': ['glaneuse'], 'ronde-de-nuit': ['ronde de nuit', 'night watch', 'rembrandt'],
+    'autoportrait-van-gogh': ['van gogh', 'autoportrait'],
+    'terre-lune': ['lever de terre', 'earthrise', 'terre vue de la lune', 'terre depuis la lune'],
+    'homme-sur-la-lune': ['lune', 'aldrin', 'armstrong', 'astronaute', 'moon'], 'la-terre': ['terre', 'bille bleue', 'blue marble', 'planete'],
+    'einstein': ['einstein'], 'tour-eiffel': ['eiffel'], 'statue-liberte': ['statue de la liberte', 'liberte', 'liberty'],
+    'taj-mahal': ['taj mahal'], 'pyramides': ['pyramide', 'gizeh', 'giza', 'kheops'], 'colisee': ['colisee', 'colosseum', 'colisee de rome'],
+    'tour-de-pise': ['pise', 'pisa'], 'big-ben': ['big ben', 'westminster'], 'mont-saint-michel': ['mont saint michel'],
+    'christ-redempteur': ['christ', 'redempteur', 'corcovado', 'rio'], 'lion': ['lion'], 'panda': ['panda'],
+    'radeau-meduse': ['radeau', 'meduse', 'gericault'], 'dejeuner-sur-l-herbe': ['dejeuner sur l herbe', 'manet'], 'sacre-napoleon': ['sacre', 'couronnement', 'coronation'],
+    'la-cene': ['cene', 'dernier repas', 'last supper'], 'menines': ['menines', 'meninas', 'velazquez'], 'chambre-arles': ['chambre', 'bedroom'],
+    'laitiere': ['laitiere', 'milkmaid'], 'grande-jatte': ['grande jatte', 'seurat'], 'moulin-galette': ['moulin de la galette', 'galette', 'renoir'],
+    'tres-de-mayo': ['tres de mayo', '3 mai', 'trois mai', 'third of may', 'goya'], 'homme-vitruve': ['vitruve', 'vitruvian'], 'chasseurs-neige': ['chasseurs', 'neige', 'hunters'],
+    'tour-de-babel': ['babel'], 'angelus': ['angelus'], 'mere-whistler': ['whistler'],
+    'fuji-rouge': ['fuji'], 'serment-horaces': ['horaces', 'horatii', 'serment'], 'jardin-delices': ['jardin des delices', 'bosch'],
+    'venus-milo': ['venus de milo', 'milo'], 'david-michel-ange': ['david'], 'penseur': ['penseur', 'thinker', 'rodin'],
+    'machu-picchu': ['machu picchu', 'machu pichu'], 'grande-muraille': ['muraille', 'great wall'], 'stonehenge': ['stonehenge'],
+    'sagrada-familia': ['sagrada', 'familia', 'gaudi'], 'opera-sydney': ['opera de sydney', 'sydney'], 'arc-de-triomphe': ['arc de triomphe', 'arc'],
+    'notre-dame': ['notre dame'], 'golden-gate': ['golden gate', 'san francisco'], 'mont-fuji': ['fuji', 'fujiyama'],
+    'tower-bridge': ['tower bridge'], 'neuschwanstein': ['neuschwanstein'], 'petra': ['petra'],
+    'moai': ['moai', 'ile de paques', 'easter island'], 'sphinx': ['sphinx'], 'saint-basile': ['saint basile', 'basil', 'moscou', 'kremlin', 'place rouge'],
+    'mont-rushmore': ['rushmore'], 'grand-canyon': ['grand canyon', 'canyon'], 'niagara': ['niagara'],
+    'venise': ['venise', 'venice', 'grand canal'], 'parthenon': ['parthenon', 'acropole', 'athenes'], 'angkor-vat': ['angkor'],
+    'versailles': ['versailles'], 'pont-du-gard': ['pont du gard'], 'lincoln': ['lincoln'],
+    'chaplin': ['chaplin', 'charlot'], 'mlk': ['martin luther king', 'luther king', 'mlk'], 'gandhi': ['gandhi'],
+    'darwin': ['darwin'], 'marie-curie': ['curie'], 'tesla': ['tesla'],
+    'churchill': ['churchill'], 'kennedy': ['kennedy', 'jfk'], 'obama': ['obama'],
+    'marilyn': ['marilyn', 'monroe'], 'elvis': ['elvis', 'presley'], 'audrey-hepburn': ['hepburn', 'audrey'],
+    'frida-kahlo': ['frida', 'kahlo'], 'mozart': ['mozart'], 'napoleon': ['napoleon', 'bonaparte'],
+    'victor-hugo': ['victor hugo', 'hugo'], 'beethoven': ['beethoven'], 'piliers-creation': ['piliers', 'pillars', 'nebuleuse de l aigle', 'eagle nebula', 'nebuleuse'],
+    'saturne': ['saturne', 'saturn'], 'jupiter': ['jupiter'], 'lune': ['lune', 'moon'],
+    'iss': ['station spatiale', 'iss', 'space station'], 'navette': ['navette', 'fusee', 'shuttle', 'discovery'], 'tigre': ['tigre', 'tiger'],
+    'elephant': ['elephant'], 'manchot': ['manchot', 'pingouin', 'penguin'], 'koala': ['koala'],
+    'flamant-rose': ['flamant', 'flamingo'], 'chouette': ['chouette', 'hibou', 'effraie', 'owl'], 'ours-polaire': ['ours', 'polar bear'], 'gorille': ['gorille', 'gorilla'], 'renard': ['renard', 'fox'], 'mars': ['mars']
+  };
+  var PETITS = /\b(le|la|les|l|un|une|des|de|du|d|a|au|aux|et|en|the|of|an)\b/g;
+  function normaliser(x) {
+    return x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, ' ').replace(PETITS, ' ').replace(/\s+/g, ' ').trim();
+  }
+  function distance(a, b) {
+    var d = [], i, j;
+    for (i = 0; i <= a.length; i++) { d[i] = [i]; }
+    for (j = 1; j <= b.length; j++) d[0][j] = j;
+    for (i = 1; i <= a.length; i++) for (j = 1; j <= b.length; j++)
+      d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    return d[a.length][b.length];
+  }
+  function correspond(saisie, t) {
+    var g = normaliser(saisie);
+    if (g.length < 2) return false;
+    var cles = [t[1], t[2]].concat(MOTS[t[0].split('/')[1]] || []).map(normaliser).filter(Boolean);
+    return cles.some(function (c) {
+      if (g === c || (c.length >= 3 && (' ' + g + ' ').indexOf(' ' + c + ' ') > -1)) return true;
+      var tol = c.length >= 10 ? 2 : (c.length >= 5 ? 1 : 0);
+      if (distance(g, c) <= tol) return true;
+      // Faute de frappe dans un mot-clé contenu dans une réponse plus longue.
+      var mots = g.split(' '), n = c.split(' ').length;
+      for (var k = 0; k + n <= mots.length; k++) {
+        if (distance(mots.slice(k, k + n).join(' '), c) <= tol) return true;
+      }
+      return false;
+    });
+  }
+  elSaisie.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (repondu || !elSaisieTexte.value.trim()) return;
+    repondre(correspond(elSaisieTexte.value, TABLEAUX[ordre[rang]]) ? ordre[rang] : -1, null);
+  });
+  document.getElementById('btn-passer').addEventListener('click', function () { if (!repondu) repondre(-1, null); });
+
   function repondre(i, bt) {
     if (repondu) return;
     repondu = true;
@@ -715,24 +950,25 @@ I18N.register({
     var gagne = i === juste;
     var p = points();
     if (gagne) { scoreJeu += p; trouvees++; }
+    elSaisieTexte.disabled = true;
     Array.prototype.forEach.call(elReponses.children, function (x) {
       x.disabled = true;
       if (x.textContent === titre(TABLEAUX[juste])) x.classList.add('juste');
     });
-    if (!gagne) bt.classList.add('faux');
+    if (!gagne && bt) bt.classList.add('faux');
     elVerdict.textContent = gagne ? I18N.t('bravo').replace('{p}', p) : I18N.t('rate2').replace('{t}', titre(TABLEAUX[juste]));
     elVerdict.hidden = false;
     revelee = true; majAffichage();
     majProgres();
-    btnSuivante.textContent = I18N.t(rang + 1 >= PARTIE ? 'resultats' : 'suivante');
+    btnSuivante.textContent = I18N.t(rang + 1 >= ordre.length ? 'resultats' : 'suivante');
     btnSuivante.hidden = false;
     btnSuivante.focus();
   }
   btnSuivante.addEventListener('click', function () {
-    if (rang + 1 >= PARTIE && !btnSuivante.dataset.fin) {
+    if (rang + 1 >= ordre.length && !btnSuivante.dataset.fin) {
       // Fin de partie : le bilan, puis « Rejouer ».
-      elReponses.innerHTML = '';
-      elVerdict.textContent = I18N.t('fin').replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', PARTIE);
+      elReponses.innerHTML = ''; elSaisie.hidden = true;
+      elVerdict.textContent = I18N.t('fin').replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', ordre.length);
       elProgres.textContent = '';
       btnSuivante.textContent = I18N.t('rejouer');
       btnSuivante.dataset.fin = '1';
@@ -741,6 +977,21 @@ I18N.register({
     if (btnSuivante.dataset.fin) { delete btnSuivante.dataset.fin; nouvellePartie(); return; }
     rang++;
     poserImage();
+  });
+  var elCategories = document.getElementById('categories');
+  CATEGORIES.forEach(function (c) {
+    var bt = document.createElement('button');
+    bt.type = 'button'; bt.className = 'illusion__btn';
+    bt.setAttribute('data-categorie', c);
+    bt.setAttribute('aria-pressed', String(c === categorie));
+    bt.textContent = I18N.t(c);
+    bt.addEventListener('click', function () {
+      categorie = c;
+      Array.prototype.forEach.call(elCategories.children, function (x) { x.setAttribute('aria-pressed', String(x === bt)); });
+      delete btnSuivante.dataset.fin;
+      nouvellePartie();
+    });
+    elCategories.appendChild(bt);
   });
   Array.prototype.forEach.call(document.querySelectorAll('[data-niveau]'), function (bt) {
     bt.addEventListener('click', function () {
@@ -770,8 +1021,17 @@ I18N.register({
   ongletJouer.addEventListener('click', function () { if (modeJouer.hidden) choisirMode(true); });
   ongletCreer.addEventListener('click', function () { if (modeCreer.hidden) choisirMode(false); });
 
+  // Écran d'accueil : deux choix, « Jouer » ou « Créer votre image ».
+  document.body.classList.add('accueil');
+  function quitterAccueil(jouer) {
+    document.body.classList.remove('accueil');
+    choisirMode(jouer);
+    ajuster();
+  }
+  document.getElementById('choix-jouer').addEventListener('click', function () { quitterAccueil(true); });
+  document.getElementById('choix-creer').addEventListener('click', function () { quitterAccueil(false); });
+
   majAffichage();
-  choisirMode(true);
 })();
 </script>
 </main>
