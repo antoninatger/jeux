@@ -63,6 +63,9 @@
   .tc-reglages output { font-variant-numeric: tabular-nums; font-weight: 700; text-align: right; }
   .tc-reglages[aria-disabled="true"] { opacity: .45; pointer-events: none; }
 
+  .tc-pct { margin: calc(-1 * var(--sp-2)) 0 var(--sp-4); text-align: center; font-size: var(--fs-500); }
+  .tc-pct strong { font-size: var(--fs-700); font-variant-numeric: tabular-nums; color: var(--acc); }
+  .tc-pct[hidden] { display: none; }
   .tc-compteurs {
     display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4);
   }
@@ -96,6 +99,7 @@
     </div>
     <canvas id="toile" hidden></canvas>
   </div>
+  <p class="tc-pct" id="pct" hidden><strong id="visible">–</strong> <span data-i18n="pctSuite">de l'image visible</span></p>
   <input type="file" id="fichier" accept="image/*" hidden>
 
   <div class="tc-choix">
@@ -121,7 +125,6 @@
   </div>
 
   <div class="tc-compteurs">
-    <div class="tc-compteur"><span data-i18n="visible">Image visible</span><strong id="visible">–</strong></div>
     <div class="tc-compteur"><span data-i18n="enjeu">Points en jeu</span><strong id="enjeu">–</strong></div>
     <div class="tc-compteur"><span data-i18n="score">Score</span><strong id="score">0</strong></div>
   </div>
@@ -176,7 +179,7 @@ I18N.register({
         pasImage: "Ce fichier n'est pas une image lisible.",
         choix: "Choisir un tableau célèbre…", hasard: "Un tableau au hasard",
         texte: "Saurez-vous reconnaître l'image cachée entre ces lignes ?",
-        partageImage: "Partager l'image", partageJeu: "Partager le jeu", copier: "Copier le lien",
+        pctSuite: "de l'image visible", partageImage: "Partager l'image", partageJeu: "Partager le jeu", copier: "Copier le lien",
         lienCopie: "Lien copié.",
         texteJeu: "Entre les lignes : cachez une image derrière quelques bandes et faites-la deviner.",
         noteColler: "L'image est téléchargée et copiée : colle-la dans ton message (Ctrl+V) ou ajoute-la depuis tes téléchargements.",
@@ -190,7 +193,7 @@ I18N.register({
         pasImage: "This file is not a readable image.",
         choix: "Pick a famous painting…", hasard: "A random painting",
         texte: "Can you recognise the picture hidden between these lines?",
-        partageImage: "Share the image", partageJeu: "Share the game", copier: "Copy link",
+        pctSuite: "of the picture visible", partageImage: "Share the image", partageJeu: "Share the game", copier: "Copy link",
         lienCopie: "Link copied.",
         texteJeu: "Between the lines: hide a picture behind a few stripes and get people to guess it.",
         noteColler: "The image is downloaded and copied: paste it into your post (Ctrl+V) or add it from your downloads.",
@@ -307,6 +310,7 @@ I18N.register({
     if (!image) return;
     dessiner(toile, revelee);
     elVisible.textContent = formatPct(fractionVisible() * 100);
+    document.getElementById('pct').hidden = false;
     elEnjeu.textContent = points();
     elScore.textContent = score;
     b.trouve.textContent = I18N.t('trouve').replace('{p}', points());
@@ -444,10 +448,25 @@ I18N.register({
   });
 
   /* Export : l'image en bandes, à sa taille de travail, en PNG. */
+  /* L'image exportée porte, dans un bandeau noir en dessous, le pourcentage
+     visible : c'est le défi lancé à ceux qui la verront sur les réseaux. */
   function enPng(cb) {
     var c = document.createElement('canvas');
     dessiner(c, false);
-    c.toBlob(cb, 'image/png');
+    var W = c.width, H = c.height;
+    var hb = Math.max(48, Math.round(Math.min(W, H) * 0.09));
+    var out = document.createElement('canvas');
+    out.width = W; out.height = H + hb;
+    var g = out.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H + hb);
+    g.drawImage(c, 0, 0);
+    var txt = formatPct(fractionVisible() * 100) + ' ' + I18N.t('pctSuite');
+    var taille = Math.round(hb * 0.48);
+    g.font = '700 ' + taille + 'px system-ui, -apple-system, "Segoe UI", sans-serif';
+    while (g.measureText(txt).width > W * 0.92 && taille > 10) { taille--; g.font = '700 ' + taille + 'px system-ui, -apple-system, "Segoe UI", sans-serif'; }
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(txt, W / 2, H + hb / 2);
+    out.toBlob(cb, 'image/png');
   }
   function nomExport() { return nomImage + '-entre-les-lignes.png'; }
   b.exporter.addEventListener('click', function () {
