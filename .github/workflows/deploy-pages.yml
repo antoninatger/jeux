@@ -15,10 +15,11 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  # Le paquet du site est préparé dans une tâche à part : quand le dépôt
+  # et l'envoi se faisaient dans la même tâche, GitHub ne retrouvait parfois
+  # pas encore le paquet (« No artifacts named github-pages »), ou en
+  # trouvait deux quand on relançait la tâche (« Multiple artifacts »).
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -29,6 +30,14 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: '.'
+
+  deploy:
+    needs: build
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@v4
