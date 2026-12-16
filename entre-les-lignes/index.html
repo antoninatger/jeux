@@ -4,6 +4,13 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">Entre les lignes</title>
+<meta name="description" content="Une image cachée derrière quelques bandes : saurez-vous la reconnaître ? Tableaux, célébrités, monuments, espace, animaux.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Entre les lignes">
+<meta property="og:description" content="Une image cachée derrière quelques bandes : saurez-vous la reconnaître ?">
+<meta property="og:url" content="https://antoninatger.com/jeux/entre-les-lignes/">
+<meta property="og:image" content="https://antoninatger.com/images/site/jeux/tableau-cache.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="../fonts/fonts.css">
 <link rel="stylesheet" href="../collection.css">
 <link rel="stylesheet" href="../Ilusions d'optique/illusion.css">
@@ -86,6 +93,8 @@
   #mode-jouer .illusion__commandes { justify-content: center; }
   body.jouer #btn-partage-image, body.jouer #menu-image { display: none !important; }
   .tc-reseaux--centre { justify-content: center; }
+  .tc-bilan { display: block; width: 100%; max-width: 720px; margin: var(--sp-4) auto 0; border-radius: var(--radius); }
+  .tc-bilan[hidden] { display: none; }
   #menu-score[hidden], #btn-score[hidden] { display: none; }
   @media (max-width: 480px) { .tc-reponses { grid-template-columns: 1fr; } }
   .tc-reglages {
@@ -162,10 +171,13 @@
       <button type="button" class="illusion__btn illusion__btn--plein" id="btn-suivante" hidden></button>
       <button type="button" class="illusion__btn" id="btn-score" aria-expanded="false" aria-controls="menu-score" data-i18n="partageScore" hidden>Partager mon score</button>
     </div>
+    <img class="tc-bilan" id="bilan" alt="" hidden>
     <div class="tc-reseaux tc-reseaux--centre" id="menu-score" hidden>
       <button type="button" class="illusion__btn" data-score="x">X</button>
       <button type="button" class="illusion__btn" data-score="bluesky">Bluesky</button>
       <button type="button" class="illusion__btn" data-score="facebook">Facebook</button>
+      <button type="button" class="illusion__btn" data-score="instagram">Instagram</button>
+      <button type="button" class="illusion__btn" data-score="image" data-i18n="telechargerScore">Télécharger l'image</button>
       <button type="button" class="illusion__btn" data-score="copier" data-i18n="copierScore">Copier le message</button>
     </div>
     <div class="tc-preparation" id="preparation">
@@ -270,7 +282,7 @@ I18N.register({
         grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages",
         tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer",
         facile: "Facile", moyen: "Moyen", difficile: "Difficile", theme: "Thème", niveau: "Niveau",
-        lancer: "Lancer la partie (10 images)", partageScore: "Partager mon score", copierScore: "Copier le message", scoreCopie: "Message copié.",
+        lancer: "Lancer la partie (10 images)", partageScore: "Partager mon score", telechargerScore: "Télécharger l'image", trouveesSur: "{j} images trouvées sur {n}", niveauDe: "niveau {l}", pointsMot: "points", copierScore: "Copier le message", scoreCopie: "Message copié.",
         texteScore: "Entre les lignes ({c}, niveau {l}) : {s} points, {j} sur {n} images trouvées. Saurez-vous faire mieux ?", tousThemes: "tous thèmes", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})", aideFacile: "Passer en facile ({p} points au lieu de {q})",
         saisiePh: "Qu'est-ce que c'est ?", valider: "Valider", passer: "Je passe",
         progres: "Image {i} sur {n} · Score : {s}", bravo: "Bravo ! +{p} points", rate2: "Raté, c'était : {t}",
@@ -293,7 +305,7 @@ I18N.register({
         grpTableaux: "Paintings", grpImages: "Places, photos and people",
         tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create",
         facile: "Easy", moyen: "Medium", difficile: "Hard", theme: "Theme", niveau: "Level",
-        lancer: "Start the game (10 pictures)", partageScore: "Share my score", copierScore: "Copy the message", scoreCopie: "Message copied.",
+        lancer: "Start the game (10 pictures)", partageScore: "Share my score", telechargerScore: "Download the image", trouveesSur: "{j} pictures found out of {n}", niveauDe: "{l} level", pointsMot: "points", copierScore: "Copy the message", scoreCopie: "Message copied.",
         texteScore: "Between the lines ({c}, {l} level): {s} points, {j} out of {n} pictures found. Can you beat that?", tousThemes: "all themes", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})", aideFacile: "Switch to easy ({p} points instead of {q})",
         saisiePh: "What is it?", valider: "Submit", passer: "Skip",
         progres: "Picture {i} of {n} · Score: {s}", bravo: "Well done! +{p} points", rate2: "Missed, it was: {t}",
@@ -462,7 +474,7 @@ I18N.register({
     img.src = url;
   }
 
-  /* 108 images célèbres libres (Wikimedia Commons : domaine public ou
+  /* 159 images célèbres libres (Wikimedia Commons : domaine public ou
      Creative Commons), les tableaux dans tableaux/ et les autres dans
      celebres/, pour qui n'a pas d'image sous la main. Le dernier champ est
      la catégorie, utilisée par le mode Jouer et par les groupes du menu. Le menu ne montre que
@@ -577,6 +589,57 @@ I18N.register({
     ['celebres/chouette', 'Une chouette effraie', 'A barn owl', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
     ['celebres/ours-polaire', 'Un ours polaire', 'A polar bear', 'Alan Wilson (CC BY-SA 3.0)', 'animaux'],
     ['celebres/gorille', 'Un gorille', 'A gorilla', 'Thurundir (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/crabe', 'La nébuleuse du Crabe', 'The Crab Nebula', 'NASA, ESA, J. Hester et A. Loll', 'espace'],
+    ['celebres/andromede', 'La galaxie d\'Andromède', 'The Andromeda Galaxy', 'Luc Viatour (CC BY-SA 2.5)', 'espace'],
+    ['celebres/hubble', 'Le télescope spatial Hubble', 'The Hubble Space Telescope', 'NASA', 'espace'],
+    ['celebres/neptune', 'Neptune', 'Neptune', 'NASA, Voyager 2, Ardenau4 (CC0)', 'espace'],
+    ['celebres/venus', 'Vénus', 'Venus', 'NASA, JPL-Caltech', 'espace'],
+    ['celebres/voie-lactee', 'La Voie lactée', 'The Milky Way', 'ESO, Y. Beletsky (CC BY 4.0)', 'espace'],
+    ['celebres/orion', 'La nébuleuse d\'Orion', 'The Orion Nebula', 'NASA, ESA, M. Robberto', 'espace'],
+    ['celebres/comete', 'La comète Hale-Bopp', 'Comet Hale-Bopp', 'E. Kolmhofer, H. Raab, observatoire Johannes Kepler (CC BY-SA 3.0)', 'espace'],
+    ['celebres/aurore', 'Une aurore boréale', 'The northern lights', 'Joshua Strang, US Air Force', 'espace'],
+    ['celebres/eclipse', 'Une éclipse totale de Soleil', 'A total solar eclipse', 'Luc Viatour (CC BY-SA 3.0)', 'espace'],
+    ['celebres/curiosity', 'Le robot Curiosity sur Mars', 'The Curiosity rover on Mars', 'NASA', 'espace'],
+    ['celebres/soleil', 'Le Soleil', 'The Sun', 'Matúš Motlo (CC BY-SA 4.0)', 'espace'],
+    ['celebres/panda-roux', 'Un panda roux', 'A red panda', 'Mathias Appel (CC0)', 'animaux'],
+    ['celebres/guepard', 'Un guépard', 'A cheetah', 'AfricanConservation (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/hippopotame', 'Un hippopotame', 'A hippopotamus', 'Muhammad Mahdi Karim (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/aigle', 'Un pygargue à tête blanche', 'A bald eagle', 'Andy Morffew (CC BY 2.0)', 'animaux'],
+    ['celebres/paon', 'Un paon', 'A peacock', 'Kandukuru Nagarjun (CC BY 2.0)', 'animaux'],
+    ['celebres/chimpanze', 'Un chimpanzé', 'A chimpanzee', 'Giles Laurent (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/paresseux', 'Un paresseux', 'A sloth', 'Daniella Maraschiello (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/pieuvre', 'Une pieuvre', 'An octopus', 'Albert Kok (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/dauphin', 'Un dauphin', 'A dolphin', 'NASA', 'animaux'],
+    ['celebres/rhinoceros', 'Un rhinocéros', 'A rhinoceros', 'Giles Laurent (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/dromadaire', 'Un dromadaire', 'A dromedary', 'Florian Prischl (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/herisson', 'Un hérisson', 'A hedgehog', 'Jörg Hempel (CC BY-SA 2.0 de)', 'animaux'],
+    ['celebres/toucan', 'Un toucan', 'A toucan', 'Giles Laurent (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/ara', 'Un ara rouge', 'A scarlet macaw', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/loup', 'Un loup', 'A wolf', 'Mas3cf (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/leonard-de-vinci', 'Léonard de Vinci', 'Leonardo da Vinci', 'Autoportrait, vers 1512', 'celebrites'],
+    ['celebres/pasteur', 'Louis Pasteur', 'Louis Pasteur', 'Paul Nadar, 1886', 'celebrites'],
+    ['celebres/newton', 'Isaac Newton', 'Isaac Newton', 'Godfrey Kneller, 1689', 'celebrites'],
+    ['celebres/galilee', 'Galilée', 'Galileo', 'Justus Sustermans, 1636', 'celebrites'],
+    ['celebres/shakespeare', 'William Shakespeare', 'William Shakespeare', 'Portrait Chandos, vers 1600', 'celebrites'],
+    ['celebres/jules-verne', 'Jules Verne', 'Jules Verne', 'Étienne Carjat, vers 1884', 'celebrites'],
+    ['celebres/victoria', 'La reine Victoria', 'Queen Victoria', 'Alexander Bassano, 1882', 'celebrites'],
+    ['celebres/rosa-parks', 'Rosa Parks', 'Rosa Parks', 'Domaine public', 'celebrites'],
+    ['celebres/mandela', 'Nelson Mandela', 'Nelson Mandela', 'Kingkongphoto, celebrity-photos.com (CC BY-SA 2.0)', 'celebrites'],
+    ['celebres/amelia-earhart', 'Amelia Earhart', 'Amelia Earhart', 'Underwood & Underwood', 'celebrites'],
+    ['celebres/mark-twain', 'Mark Twain', 'Mark Twain', 'A. F. Bradley, 1907', 'celebrites'],
+    ['celebres/empire-state', 'L\'Empire State Building', 'The Empire State Building', 'Sam Valadi (CC BY 2.0)', 'monuments'],
+    ['celebres/sainte-sophie', 'Sainte-Sophie d\'Istanbul', 'Hagia Sophia', 'Adli Wahid (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/chichen-itza', 'Chichén Itzá', 'Chichen Itza', 'Daniel Schwen (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/alhambra', 'L\'Alhambra de Grenade', 'The Alhambra', 'Benjamin Smith (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/porte-brandebourg', 'La porte de Brandebourg', 'The Brandenburg Gate', 'Thomas Wolf, www.foto-tw.de (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/chambord', 'Le château de Chambord', 'Château de Chambord', 'Carsten Steger (CC BY-SA 4.0)', 'monuments'],
+    ['tableaux/voyageur', 'Le Voyageur contemplant une mer de nuages', 'Wanderer above the Sea of Fog', 'Caspar David Friedrich, vers 1818', 'tableaux'],
+    ['tableaux/arnolfini', 'Les Époux Arnolfini', 'The Arnolfini Portrait', 'Jan van Eyck, 1434', 'tableaux'],
+    ['tableaux/terrasse-cafe', 'Terrasse du café le soir', 'Café Terrace at Night', 'Vincent van Gogh, 1888', 'tableaux'],
+    ['tableaux/iris', 'Les Iris', 'Irises', 'Vincent van Gogh, 1889', 'tableaux'],
+    ['tableaux/escarpolette', 'L\'Escarpolette', 'The Swing', 'Jean-Honoré Fragonard, vers 1767', 'tableaux'],
+    ['tableaux/charrette-foin', 'La Charrette de foin', 'The Hay Wain', 'John Constable, 1821', 'tableaux'],
+    ['tableaux/joueurs-cartes', 'Les Joueurs de cartes', 'The Card Players', 'Paul Cézanne, vers 1892-1895', 'tableaux'],
     ['celebres/renard', 'Un renard roux', 'A red fox', 'ClaudiaTen (CC BY-SA 4.0)', 'animaux']
   ];
   var choix = document.getElementById('choix');
@@ -801,6 +864,7 @@ I18N.register({
   var PARTIE = 10;
   var CATEGORIES = ['tout', 'tableaux', 'celebrites', 'monuments', 'espace', 'animaux'];
   var categorie = 'tout';
+  var resultats = [];   // trouvée ou non, image par image, pour l'image du score
   var niveau = 'moyen', ordre = [], rang = 0, scoreJeu = 0, trouvees = 0, repondu = false;
   var modeJouer = document.getElementById('mode-jouer');
   var modeCreer = document.getElementById('mode-creer');
@@ -829,7 +893,7 @@ I18N.register({
   }
   function nouvellePartie() {
     ordre = melange(lot()).slice(0, PARTIE);
-    rang = 0; scoreJeu = 0; trouvees = 0;
+    rang = 0; scoreJeu = 0; trouvees = 0; resultats = [];
     poserImage();
   }
   function poserImage() {
@@ -933,7 +997,24 @@ I18N.register({
     'saturne': ['saturne', 'saturn'], 'jupiter': ['jupiter'], 'lune': ['lune', 'moon'],
     'iss': ['station spatiale', 'iss', 'space station'], 'navette': ['navette', 'fusee', 'shuttle', 'discovery'], 'tigre': ['tigre', 'tiger'],
     'elephant': ['elephant'], 'manchot': ['manchot', 'pingouin', 'penguin'], 'koala': ['koala'],
-    'flamant-rose': ['flamant', 'flamingo'], 'chouette': ['chouette', 'hibou', 'effraie', 'owl'], 'ours-polaire': ['ours', 'polar bear'], 'gorille': ['gorille', 'gorilla'], 'renard': ['renard', 'fox'], 'mars': ['mars']
+    'flamant-rose': ['flamant', 'flamingo'], 'chouette': ['chouette', 'hibou', 'effraie', 'owl'], 'ours-polaire': ['ours', 'polar bear'], 'gorille': ['gorille', 'gorilla'], 'renard': ['renard', 'fox'], 'mars': ['mars'],
+    'crabe': ['crabe', 'crab'], 'andromede': ['andromede', 'andromeda', 'galaxie'], 'hubble': ['hubble', 'telescope'],
+    'neptune': ['neptune'], 'venus': ['venus'], 'voie-lactee': ['voie lactee', 'milky way', 'galaxie'],
+    'orion': ['orion', 'nebuleuse'], 'comete': ['comete', 'comet', 'hale bopp'], 'aurore': ['aurore', 'boreale', 'northern lights', 'aurora'],
+    'eclipse': ['eclipse'], 'curiosity': ['curiosity', 'rover', 'robot'], 'soleil': ['soleil', 'sun'],
+    'panda-roux': ['panda roux', 'red panda'], 'guepard': ['guepard', 'cheetah'], 'hippopotame': ['hippopotame', 'hippo'],
+    'aigle': ['aigle', 'pygargue', 'eagle'], 'paon': ['paon', 'peacock'], 'chimpanze': ['chimpanze', 'singe', 'chimpanzee'],
+    'paresseux': ['paresseux', 'sloth'], 'pieuvre': ['pieuvre', 'poulpe', 'octopus'], 'dauphin': ['dauphin', 'dolphin'],
+    'rhinoceros': ['rhinoceros', 'rhino'], 'dromadaire': ['dromadaire', 'chameau', 'camel'], 'herisson': ['herisson', 'hedgehog'],
+    'toucan': ['toucan'], 'ara': ['ara', 'perroquet', 'macaw', 'parrot'], 'loup': ['loup', 'wolf'],
+    'leonard-de-vinci': ['leonard', 'vinci'], 'pasteur': ['pasteur'], 'newton': ['newton'],
+    'galilee': ['galilee', 'galileo', 'galilei'], 'shakespeare': ['shakespeare'], 'jules-verne': ['jules verne', 'verne'],
+    'victoria': ['victoria'], 'rosa-parks': ['rosa parks', 'parks'], 'mandela': ['mandela'],
+    'amelia-earhart': ['earhart', 'amelia'], 'mark-twain': ['mark twain', 'twain'], 'empire-state': ['empire state', 'new york'],
+    'sainte-sophie': ['sainte sophie', 'hagia sophia', 'istanbul'], 'chichen-itza': ['chichen itza', 'pyramide maya', 'maya'], 'alhambra': ['alhambra', 'grenade', 'granada'],
+    'porte-brandebourg': ['brandebourg', 'brandenburg', 'berlin'], 'chambord': ['chambord'], 'voyageur': ['voyageur', 'mer de nuages', 'wanderer', 'friedrich'],
+    'arnolfini': ['arnolfini', 'van eyck'], 'terrasse-cafe': ['terrasse', 'cafe'], 'iris': ['iris'],
+    'escarpolette': ['escarpolette', 'balancoire', 'swing', 'fragonard'], 'charrette-foin': ['charrette', 'foin', 'hay wain', 'constable'], 'joueurs-cartes': ['joueurs de cartes', 'card players', 'cezanne']
   };
   var PETITS = /\b(le|la|les|l|un|une|des|de|du|d|a|au|aux|et|en|the|of|an)\b/g;
   function normaliser(x) {
@@ -982,6 +1063,7 @@ I18N.register({
     var gagne = i === juste;
     var p = gainForce || points();
     if (gagne) { scoreJeu += p; trouvees++; }
+    resultats[rang] = gagne;
     elAides.hidden = true;
     elSaisieTexte.disabled = true;
     Array.prototype.forEach.call(elReponses.children, function (x) {
@@ -1006,6 +1088,11 @@ I18N.register({
       btnSuivante.textContent = I18N.t('nouvelle');
       btnSuivante.dataset.fin = '1';
       btnScore.hidden = false;
+      imageScore(function (blob) {
+        if (urlBilan) URL.revokeObjectURL(urlBilan);
+        urlBilan = URL.createObjectURL(blob); blobBilan = blob;
+        elBilan.src = urlBilan; elBilan.alt = texteScore(); elBilan.hidden = false;
+      });
       return;
     }
     if (btnSuivante.dataset.fin) { preparer(); return; }
@@ -1020,7 +1107,88 @@ I18N.register({
     return I18N.t('texteScore').replace('{c}', categorie === 'tout' ? I18N.t('tousThemes') : I18N.t(categorie).toLowerCase()).replace('{l}', I18N.t(niveau).toLowerCase())
       .replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', ordre.length);
   }
+  /* L'image du score (1200 × 630, le format des aperçus de liens) : à
+     gauche le score, à droite les 10 images de la partie vues entre les
+     lignes, cerclées de vert (trouvée) ou de rouge (ratée). */
+  var elBilan = document.getElementById('bilan');
+  var urlBilan = null, blobBilan = null;
+  function imageScore(cb) {
+    var W = 1200, H = 630, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    var g = c.getContext('2d');
+    var css = getComputedStyle(document.body);
+    var acc = css.getPropertyValue('--acc').trim() || '#e0662a';
+    var police = css.fontFamily || 'system-ui, sans-serif';
+    g.fillStyle = '#000'; g.fillRect(0, 0, W, H);
+    // Fines bandes en fond, rappel du jeu.
+    g.fillStyle = 'rgba(255,255,255,0.07)';
+    for (var x = 18; x < W; x += 36) g.fillRect(x, 0, 3, H);
+    var imgs = ordre.map(function (i) { var im = new Image(); im.src = 'images/' + TABLEAUX[i][0] + '.jpg'; return im; });
+    var reste = imgs.length;
+    function fini() { if (--reste <= 0) dessinerScore(); }
+    imgs.forEach(function (im) { if (im.complete && im.naturalWidth) fini(); else { im.onload = fini; im.onerror = fini; } });
+    if (!imgs.length) dessinerScore();
+    function dessinerScore() {
+      // Les vignettes : 5 colonnes × 2 rangées, chacune vue à travers 7 bandes.
+      var x0 = 560, y0 = 95, tw = 118, th = 200, gap = 6;
+      imgs.forEach(function (im, k) {
+        var tx = x0 + (k % 5) * (tw + gap), ty = y0 + Math.floor(k / 5) * (th + gap + 14);
+        g.save();
+        g.beginPath();
+        var nbB = 7, lb = 6, pas = tw / nbB;
+        for (var j = 0; j < nbB; j++) g.rect(tx + j * pas + (pas - lb) / 2, ty, lb, th);
+        g.clip();
+        if (im.naturalWidth) {
+          var r = Math.max(tw / im.naturalWidth, th / im.naturalHeight);
+          var w = im.naturalWidth * r, h = im.naturalHeight * r;
+          g.drawImage(im, tx + (tw - w) / 2, ty + (th - h) / 2, w, h);
+        }
+        g.restore();
+        g.fillStyle = resultats[k] ? '#2ecc71' : '#e74c3c';
+        g.fillRect(tx, ty + th + 6, tw, 5);
+      });
+      g.textBaseline = 'alphabetic'; g.textAlign = 'left';
+      g.fillStyle = '#fff';
+      g.font = '800 54px ' + police;
+      g.fillText(I18N.t('pageTitle'), 60, 130);
+      g.fillStyle = acc;
+      g.font = '800 150px ' + police;
+      g.fillText(String(scoreJeu), 56, 320);
+      var ls = g.measureText(String(scoreJeu)).width;
+      g.font = '700 40px ' + police;
+      g.fillText(I18N.t('pointsMot'), 70 + ls, 320);
+      g.fillStyle = '#fff';
+      g.font = '600 32px ' + police;
+      g.fillText(I18N.t('trouveesSur').replace('{j}', trouvees).replace('{n}', ordre.length), 60, 385);
+      g.fillStyle = 'rgba(255,255,255,0.7)';
+      g.font = '500 28px ' + police;
+      var theme = categorie === 'tout' ? I18N.t('tousThemes') : I18N.t(categorie);
+      theme = theme.charAt(0).toUpperCase() + theme.slice(1);
+      g.fillText(theme + ' · ' + I18N.t('niveauDe').replace('{l}', I18N.t(niveau).toLowerCase()), 60, 430);
+      g.fillStyle = 'rgba(255,255,255,0.55)';
+      g.font = '600 24px ' + police;
+      g.fillText('antoninatger.com/jeux/entre-les-lignes', 60, 570);
+      c.toBlob(cb, 'image/png');
+    }
+  }
+  function nomScore() { return 'score-entre-les-lignes.png'; }
+  function avecImageScore(cb) {
+    if (blobBilan) cb(blobBilan); else imageScore(function (blob) { blobBilan = blob; cb(blob); });
+  }
+  function telechargerBlob(blob, nom) {
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = nom;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+  }
   btnScore.addEventListener('click', function () {
+    if (peutPartager) {
+      avecImageScore(function (blob) {
+        var f = new File([blob], nomScore(), { type: 'image/png' });
+        navigator.share({ files: [f], text: texteScore() + ' ' + lienJeu() }).catch(function () {});
+      });
+      return;
+    }
     if (mobile && navigator.share) {
       navigator.share({ title: I18N.t('pageTitle'), text: texteScore(), url: lienJeu() }).catch(function () {});
       return;
@@ -1032,14 +1200,25 @@ I18N.register({
     var bt = e.target.closest('[data-score]');
     if (!bt) return;
     var reseau = bt.getAttribute('data-score');
-    if (reseau === 'copier') {
-      var msg = texteScore() + ' ' + lienJeu();
-      var fait = function () { dire('scoreCopie'); };
-      if (navigator.clipboard) navigator.clipboard.writeText(msg).then(fait, function () { prompt('', msg); });
-      else prompt('', msg);
+    if (reseau === 'image') { avecImageScore(function (blob) { telechargerBlob(blob, nomScore()); }); return; }
+    if (reseau !== 'copier') {
+      // Comme pour « Partager l'image » : l'image est téléchargée et copiée,
+      // puis la page de publication s'ouvre avec le message et le lien.
+      var fen = window.open('about:blank', '_blank');
+      avecImageScore(function (blob) {
+        telechargerBlob(blob, nomScore());
+        try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(function () {}); } catch (err) {}
+        var url = urlReseau(reseau, texteScore(), lienJeu());
+        if (fen) fen.location.href = url; else window.open(url, '_blank');
+        dire(reseau === 'instagram' ? 'noteInsta' : 'noteColler');
+      });
       return;
     }
-    window.open(urlReseau(reseau, texteScore(), lienJeu()), '_blank');
+    // Copier le message.
+    var msg = texteScore() + ' ' + lienJeu();
+    var fait = function () { dire('scoreCopie'); };
+    if (navigator.clipboard) navigator.clipboard.writeText(msg).then(fait, function () { prompt('', msg); });
+    else prompt('', msg);
   });
   var elCategories = document.getElementById('categories');
   CATEGORIES.forEach(function (c) {
@@ -1075,6 +1254,7 @@ I18N.register({
     btnLancer.classList.remove('illusion__btn--plein');
     delete btnSuivante.dataset.fin;
     btnScore.hidden = true; menuScore.hidden = true; btnScore.setAttribute('aria-expanded', 'false');
+    elBilan.hidden = true; blobBilan = null;
     nouvellePartie();
   }
   btnLancer.addEventListener('click', function () {
