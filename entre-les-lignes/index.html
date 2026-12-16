@@ -63,6 +63,8 @@
   .tc-onglet[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-txt, #fff); }
   .tc-niveaux { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2); }
   .tc-niveaux [aria-pressed="true"] { border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .tc-aides { justify-content: center; margin-top: var(--sp-3); }
+  .tc-aides[hidden], .tc-aides button[hidden] { display: none; }
   .tc-preparation { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: 1px solid var(--bordure); }
   .tc-etiquette { text-align: center; margin: var(--sp-4) 0 var(--sp-2); font-weight: 700; }
   .tc-preparation .illusion__commandes { justify-content: center; margin-top: var(--sp-5); }
@@ -150,8 +152,11 @@
       <input type="text" id="saisie-texte" data-i18n-placeholder="saisiePh" placeholder="Qu'est-ce que c'est ?" aria-label="Votre réponse">
       <button type="submit" class="illusion__btn illusion__btn--plein" data-i18n="valider">Valider</button>
       <button type="button" class="illusion__btn" id="btn-passer" data-i18n="passer">Je passe</button>
-      <button type="button" class="illusion__btn" id="btn-moyen"></button>
     </form>
+    <div class="illusion__commandes tc-aides" id="aides" hidden>
+      <button type="button" class="illusion__btn" id="btn-moyen"></button>
+      <button type="button" class="illusion__btn" id="btn-facile"></button>
+    </div>
     <p class="tc-verdict" id="verdict" role="status" hidden></p>
     <div class="illusion__commandes">
       <button type="button" class="illusion__btn illusion__btn--plein" id="btn-suivante" hidden></button>
@@ -266,7 +271,7 @@ I18N.register({
         tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer",
         facile: "Facile", moyen: "Moyen", difficile: "Difficile", theme: "Thème", niveau: "Niveau",
         lancer: "Lancer la partie (10 images)", partageScore: "Partager mon score", copierScore: "Copier le message", scoreCopie: "Message copié.",
-        texteScore: "Entre les lignes ({c}, niveau {l}) : {s} points, {j} sur {n} images trouvées. Saurez-vous faire mieux ?", tousThemes: "tous thèmes", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})",
+        texteScore: "Entre les lignes ({c}, niveau {l}) : {s} points, {j} sur {n} images trouvées. Saurez-vous faire mieux ?", tousThemes: "tous thèmes", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})", aideFacile: "Passer en facile ({p} points au lieu de {q})",
         saisiePh: "Qu'est-ce que c'est ?", valider: "Valider", passer: "Je passe",
         progres: "Image {i} sur {n} · Score : {s}", bravo: "Bravo ! +{p} points", rate2: "Raté, c'était : {t}",
         suivante: "Image suivante", resultats: "Voir le score", fin: "Partie terminée : {s} points. Images trouvées : {j} sur {n}.",
@@ -289,7 +294,7 @@ I18N.register({
         tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create",
         facile: "Easy", moyen: "Medium", difficile: "Hard", theme: "Theme", niveau: "Level",
         lancer: "Start the game (10 pictures)", partageScore: "Share my score", copierScore: "Copy the message", scoreCopie: "Message copied.",
-        texteScore: "Between the lines ({c}, {l} level): {s} points, {j} out of {n} pictures found. Can you beat that?", tousThemes: "all themes", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})",
+        texteScore: "Between the lines ({c}, {l} level): {s} points, {j} out of {n} pictures found. Can you beat that?", tousThemes: "all themes", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})", aideFacile: "Switch to easy ({p} points instead of {q})",
         saisiePh: "What is it?", valider: "Submit", passer: "Skip",
         progres: "Picture {i} of {n} · Score: {s}", bravo: "Well done! +{p} points", rate2: "Missed, it was: {t}",
         suivante: "Next picture", resultats: "See the score", fin: "Game over: {s} points. Pictures found: {j} of {n}.",
@@ -836,20 +841,41 @@ I18N.register({
     majProgres();
     var juste = ordre[rang];
     var libre = niveau === 'difficile';
-    elSaisie.hidden = true;
+    elSaisie.hidden = true; elAides.hidden = true;
+    etape = niveau; gainForce = 0;
     chargerTableau(juste, function () {
+      majAides();
       if (libre) {
-        // En difficile, pas de propositions : on écrit sa réponse. Si on
-        // bloque, on peut passer en moyen sur la même image (plus de bandes,
-        // quatre propositions), mais elle rapporte alors moins de points.
+        // En difficile, pas de propositions : on écrit sa réponse.
         elSaisieTexte.value = ''; elSaisieTexte.disabled = false;
-        var m = NIVEAUX.moyen;
-        btnMoyen.textContent = I18N.t('aideMoyen').replace('{p}', Math.max(1, Math.round(100 / (m[0] * m[1] / 10)))).replace('{q}', points());
         elSaisie.hidden = false; elSaisieTexte.focus();
         return;
       }
       proposer(juste);
     });
+  }
+  /* Coups de pouce, sur la même image : passer en moyen (plus de bandes,
+     quatre propositions) ou en facile (encore plus de bandes), contre moins
+     de points. En facile par ce bouton, l'image ne rapporte que 3 points. */
+  var AIDE_FACILE = 3;
+  var etape = 'moyen', gainForce = 0;
+  var elAides = document.getElementById('aides');
+  function majAides() {
+    var m = NIVEAUX.moyen;
+    btnMoyen.hidden = etape !== 'difficile';
+    btnMoyen.textContent = I18N.t('aideMoyen').replace('{p}', Math.max(1, Math.round(100 / (m[0] * m[1] / 10)))).replace('{q}', points());
+    btnFacile.hidden = etape === 'facile';
+    btnFacile.textContent = I18N.t('aideFacile').replace('{p}', AIDE_FACILE).replace('{q}', points());
+    elAides.hidden = repondu || etape === 'facile';
+  }
+  function aide(vers) {
+    if (repondu) return;
+    var r = NIVEAUX[vers];
+    nb.value = r[0]; larg.value = r[1]; majAffichage();
+    if (vers === 'facile') gainForce = AIDE_FACILE;
+    if (etape === 'difficile') { elSaisie.hidden = true; proposer(ordre[rang]); }
+    etape = vers;
+    majAides();
   }
   function proposer(juste) {
       // Trois mauvaises réponses prises au hasard, puis les quatre mélangées.
@@ -945,21 +971,18 @@ I18N.register({
   });
   document.getElementById('btn-passer').addEventListener('click', function () { if (!repondu) repondre(-1, null); });
   var btnMoyen = document.getElementById('btn-moyen');
-  btnMoyen.addEventListener('click', function () {
-    if (repondu) return;
-    var m = NIVEAUX.moyen;
-    nb.value = m[0]; larg.value = m[1]; majAffichage();
-    elSaisie.hidden = true;
-    proposer(ordre[rang]);
-  });
+  var btnFacile = document.getElementById('btn-facile');
+  btnMoyen.addEventListener('click', function () { aide('moyen'); });
+  btnFacile.addEventListener('click', function () { aide('facile'); });
 
   function repondre(i, bt) {
     if (repondu) return;
     repondu = true;
     var juste = ordre[rang];
     var gagne = i === juste;
-    var p = points();
+    var p = gainForce || points();
     if (gagne) { scoreJeu += p; trouvees++; }
+    elAides.hidden = true;
     elSaisieTexte.disabled = true;
     Array.prototype.forEach.call(elReponses.children, function (x) {
       x.disabled = true;
