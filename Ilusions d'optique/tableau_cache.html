@@ -47,6 +47,7 @@
   }
   .tc-legende { margin-top: var(--sp-3); font-size: var(--fs-400); font-weight: 700; text-align: center; }
   .tc-legende[hidden] { display: none; }
+  .tc-partage { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-4); }
   .tc-reseaux { display: flex; flex-wrap: wrap; gap: var(--sp-3); margin-top: var(--sp-3); }
   .tc-reseaux[hidden], .tc-note[hidden] { display: none; }
   .tc-note { margin-top: var(--sp-3); font-size: var(--fs-300); color: var(--txt-secondaire); }
@@ -136,11 +137,21 @@
     <button type="button" class="illusion__btn illusion__btn--discret" id="btn-zero" data-i18n="zero" hidden>Score à zéro</button>
   </div>
 
-  <div class="tc-reseaux" id="reseaux" hidden>
+  <div class="tc-partage">
+    <button type="button" class="illusion__btn illusion__btn--plein" id="btn-partage-image" aria-expanded="false" aria-controls="menu-image" data-i18n="partageImage" hidden>Partager l'image</button>
+    <button type="button" class="illusion__btn" id="btn-partage-jeu" aria-expanded="false" aria-controls="menu-jeu" data-i18n="partageJeu">Partager le jeu</button>
+  </div>
+  <div class="tc-reseaux" id="menu-image" hidden>
     <button type="button" class="illusion__btn" data-reseau="x">X</button>
     <button type="button" class="illusion__btn" data-reseau="bluesky">Bluesky</button>
     <button type="button" class="illusion__btn" data-reseau="instagram">Instagram</button>
     <button type="button" class="illusion__btn" data-reseau="facebook">Facebook</button>
+  </div>
+  <div class="tc-reseaux" id="menu-jeu" hidden>
+    <button type="button" class="illusion__btn" data-jeu="x">X</button>
+    <button type="button" class="illusion__btn" data-jeu="bluesky">Bluesky</button>
+    <button type="button" class="illusion__btn" data-jeu="facebook">Facebook</button>
+    <button type="button" class="illusion__btn" data-jeu="copier" data-i18n="copier">Copier le lien</button>
   </div>
   <p class="tc-note" id="note" role="status" hidden></p>
 
@@ -165,6 +176,9 @@ I18N.register({
         pasImage: "Ce fichier n'est pas une image lisible.",
         choix: "Choisir un tableau célèbre…", hasard: "Un tableau au hasard",
         texte: "Saurez-vous reconnaître l'image cachée entre ces lignes ?",
+        partageImage: "Partager l'image", partageJeu: "Partager le jeu", copier: "Copier le lien",
+        lienCopie: "Lien copié.",
+        texteJeu: "Entre les lignes : cachez une image derrière quelques bandes et faites-la deviner.",
         noteColler: "L'image est téléchargée et copiée : colle-la dans ton message (Ctrl+V) ou ajoute-la depuis tes téléchargements.",
         noteInsta: "L'image est téléchargée : Instagram ne permet pas de la publier depuis un site, ajoute-la depuis tes téléchargements (ou utilise ce bouton sur ton téléphone)." },
   en: { back: "← Back to illusions", backSite: "← All games", pageTitle: "Between the lines",
@@ -176,6 +190,9 @@ I18N.register({
         pasImage: "This file is not a readable image.",
         choix: "Pick a famous painting…", hasard: "A random painting",
         texte: "Can you recognise the picture hidden between these lines?",
+        partageImage: "Share the image", partageJeu: "Share the game", copier: "Copy link",
+        lienCopie: "Link copied.",
+        texteJeu: "Between the lines: hide a picture behind a few stripes and get people to guess it.",
         noteColler: "The image is downloaded and copied: paste it into your post (Ctrl+V) or add it from your downloads.",
         noteInsta: "The image is downloaded: Instagram does not allow posting from a website, add it from your downloads (or use this button on your phone)." }
 });
@@ -208,6 +225,8 @@ I18N.register({
     cacher: document.getElementById('btn-cacher'),
     plein: document.getElementById('btn-plein'),
     exporter: document.getElementById('btn-exporter'),
+    partageImage: document.getElementById('btn-partage-image'),
+    partageJeu: document.getElementById('btn-partage-jeu'),
     zero: document.getElementById('btn-zero')
   };
 
@@ -300,8 +319,8 @@ I18N.register({
     b.trouve.hidden = b.rate.hidden = !revelee || compte;
     b.cacher.hidden = !revelee;
     b.exporter.hidden = revelee;
-    reseaux.hidden = revelee;
-    if (revelee) note.hidden = true;
+    b.partageImage.hidden = revelee;
+    if (revelee) { menuImage.hidden = true; b.partageImage.setAttribute('aria-expanded', 'false'); note.hidden = true; }
   }
 
   function chargerFichier(f, tableau) {
@@ -441,17 +460,19 @@ I18N.register({
     });
   });
 
-  /* Réseaux sociaux. Aucun réseau ne laisse un site joindre une image à un
-     message tout prêt : sur téléphone, on passe par le menu de partage du
-     système (l'image part directement dans l'appli choisie) ; sur ordinateur,
-     on télécharge l'image, on la copie, et on ouvre la page de publication
-     du réseau avec le texte et le lien du jeu : il ne reste qu'à coller. */
-  var reseaux = document.getElementById('reseaux');
+  /* Partage. « Partager l'image » : aucun réseau ne laisse un site joindre
+     une image à un message tout prêt. Sur téléphone, on passe par le menu de
+     partage du système (l'image part directement dans l'appli choisie) ; sur
+     ordinateur, on télécharge l'image, on la copie, et on ouvre la page de
+     publication du réseau avec le texte et le lien du jeu : il ne reste qu'à
+     coller. « Partager le jeu » : le lien seul, sur un réseau ou copié. */
+  var menuImage = document.getElementById('menu-image');
+  var menuJeu = document.getElementById('menu-jeu');
   var note = document.getElementById('note');
-  var peutPartager = false;
+  var mobile = false, peutPartager = false;
   try {
-    peutPartager = !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }))
-      && matchMedia('(pointer: coarse)').matches;
+    mobile = matchMedia('(pointer: coarse)').matches;
+    peutPartager = mobile && !!(navigator.canShare && navigator.canShare({ files: [new File([''], 'x.png', { type: 'image/png' })] }));
   } catch (e) {}
   function lienJeu() {
     return location.hostname.indexOf('github.io') > -1 || location.hostname.replace(/^www\./, '') === 'antoninatger.com'
@@ -466,31 +487,64 @@ I18N.register({
     setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
   }
   function dire(cle) { note.textContent = I18N.t(cle); note.hidden = false; }
-  reseaux.addEventListener('click', function (e) {
+  function urlReseau(reseau, texte, lien) {
+    return {
+      x: 'https://x.com/intent/post?text=' + encodeURIComponent(texte) + '&url=' + encodeURIComponent(lien),
+      bluesky: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(texte + ' ' + lien),
+      facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien),
+      instagram: 'https://www.instagram.com/'
+    }[reseau];
+  }
+  function basculer(bouton, menu, autreBouton, autreMenu) {
+    var ouvrir = menu.hidden;
+    menu.hidden = !ouvrir; bouton.setAttribute('aria-expanded', String(ouvrir));
+    autreMenu.hidden = true; autreBouton.setAttribute('aria-expanded', 'false');
+    note.hidden = true;
+  }
+
+  b.partageImage.addEventListener('click', function () {
+    if (peutPartager) {
+      enPng(function (blob) {
+        var f = new File([blob], nomExport(), { type: 'image/png' });
+        navigator.share({ files: [f], text: I18N.t('texte') + ' ' + lienJeu() }).catch(function () {});
+      });
+      return;
+    }
+    basculer(b.partageImage, menuImage, b.partageJeu, menuJeu);
+  });
+  menuImage.addEventListener('click', function (e) {
     var bt = e.target.closest('[data-reseau]');
     if (!bt) return;
     var reseau = bt.getAttribute('data-reseau');
-    var texte = I18N.t('texte'), lien = lienJeu();
     // La fenêtre s'ouvre tout de suite (sinon le navigateur la bloque), on la remplit ensuite.
-    var fen = null;
-    if (!peutPartager) fen = window.open('about:blank', '_blank');
+    var fen = window.open('about:blank', '_blank');
     enPng(function (blob) {
-      if (peutPartager) {
-        var f = new File([blob], nomExport(), { type: 'image/png' });
-        navigator.share({ files: [f], text: texte + ' ' + lien }).catch(function () {});
-        return;
-      }
       telecharger(blob);
       try { navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]).catch(function () {}); } catch (err) {}
-      var url = {
-        x: 'https://x.com/intent/post?text=' + encodeURIComponent(texte) + '&url=' + encodeURIComponent(lien),
-        bluesky: 'https://bsky.app/intent/compose?text=' + encodeURIComponent(texte + ' ' + lien),
-        facebook: 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(lien),
-        instagram: 'https://www.instagram.com/'
-      }[reseau];
+      var url = urlReseau(reseau, I18N.t('texte'), lienJeu());
       if (fen) fen.location.href = url; else window.open(url, '_blank');
       dire(reseau === 'instagram' ? 'noteInsta' : 'noteColler');
     });
+  });
+
+  b.partageJeu.addEventListener('click', function () {
+    if (mobile && navigator.share) {
+      navigator.share({ title: I18N.t('pageTitle'), text: I18N.t('texteJeu'), url: lienJeu() }).catch(function () {});
+      return;
+    }
+    basculer(b.partageJeu, menuJeu, b.partageImage, menuImage);
+  });
+  menuJeu.addEventListener('click', function (e) {
+    var bt = e.target.closest('[data-jeu]');
+    if (!bt) return;
+    var reseau = bt.getAttribute('data-jeu');
+    if (reseau === 'copier') {
+      var fait = function () { dire('lienCopie'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(lienJeu()).then(fait, function () { prompt('', lienJeu()); });
+      else prompt('', lienJeu());
+      return;
+    }
+    window.open(urlReseau(reseau, I18N.t('texteJeu'), lienJeu()), '_blank');
   });
 
   majAffichage();
