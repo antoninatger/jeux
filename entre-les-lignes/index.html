@@ -88,6 +88,9 @@
   .tc-verdict[hidden], #mode-jouer[hidden], #mode-creer[hidden] { display: none; }
   #mode-jouer .illusion__commandes { justify-content: center; }
   body.jouer #btn-partage-image, body.jouer #menu-image { display: none !important; }
+  .tc-reseaux--centre { justify-content: center; }
+  #menu-score[hidden], #btn-score[hidden] { display: none; }
+  body.preparation #btn-score, body.preparation #menu-score { display: none !important; }
   @media (max-width: 480px) { .tc-reponses { grid-template-columns: 1fr; } }
   .tc-reglages {
     display: grid;
@@ -171,6 +174,13 @@
     <p class="tc-verdict" id="verdict" role="status" hidden></p>
     <div class="illusion__commandes">
       <button type="button" class="illusion__btn illusion__btn--plein" id="btn-suivante" hidden></button>
+      <button type="button" class="illusion__btn" id="btn-score" aria-expanded="false" aria-controls="menu-score" data-i18n="partageScore" hidden>Partager mon score</button>
+    </div>
+    <div class="tc-reseaux tc-reseaux--centre" id="menu-score" hidden>
+      <button type="button" class="illusion__btn" data-score="x">X</button>
+      <button type="button" class="illusion__btn" data-score="bluesky">Bluesky</button>
+      <button type="button" class="illusion__btn" data-score="facebook">Facebook</button>
+      <button type="button" class="illusion__btn" data-score="copier" data-i18n="copierScore">Copier le message</button>
     </div>
   </div>
 
@@ -261,7 +271,8 @@ I18N.register({
         grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages",
         tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer",
         facile: "Facile", moyen: "Moyen", difficile: "Difficile", theme: "Thème", niveau: "Niveau",
-        lancer: "Lancer la partie (10 images)", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})",
+        lancer: "Lancer la partie (10 images)", partageScore: "Partager mon score", copierScore: "Copier le message", scoreCopie: "Message copié.",
+        texteScore: "Entre les lignes ({c}, niveau {l}) : {s} points, {j} sur {n} images trouvées. Saurez-vous faire mieux ?", tousThemes: "tous thèmes", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})",
         saisiePh: "Qu'est-ce que c'est ?", valider: "Valider", passer: "Je passe",
         progres: "Image {i} sur {n} · Score : {s}", bravo: "Bravo ! +{p} points", rate2: "Raté, c'était : {t}",
         suivante: "Image suivante", resultats: "Voir le score", fin: "Partie terminée : {s} points. Images trouvées : {j} sur {n}.",
@@ -283,7 +294,8 @@ I18N.register({
         grpTableaux: "Paintings", grpImages: "Places, photos and people",
         tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create",
         facile: "Easy", moyen: "Medium", difficile: "Hard", theme: "Theme", niveau: "Level",
-        lancer: "Start the game (10 pictures)", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})",
+        lancer: "Start the game (10 pictures)", partageScore: "Share my score", copierScore: "Copy the message", scoreCopie: "Message copied.",
+        texteScore: "Between the lines ({c}, {l} level): {s} points, {j} out of {n} pictures found. Can you beat that?", tousThemes: "all themes", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})",
         saisiePh: "What is it?", valider: "Submit", passer: "Skip",
         progres: "Picture {i} of {n} · Score: {s}", bravo: "Well done! +{p} points", rate2: "Missed, it was: {t}",
         suivante: "Next picture", resultats: "See the score", fin: "Game over: {s} points. Pictures found: {j} of {n}.",
@@ -976,11 +988,41 @@ I18N.register({
       elProgres.textContent = '';
       btnSuivante.textContent = I18N.t('nouvelle');
       btnSuivante.dataset.fin = '1';
+      btnScore.hidden = false;
       return;
     }
     if (btnSuivante.dataset.fin) { preparer(); return; }
     rang++;
     poserImage();
+  });
+  /* Partage du score, en fin de partie : un message tout prêt avec le lien
+     du jeu, sur un réseau ou copié (sur téléphone, le menu de partage). */
+  var btnScore = document.getElementById('btn-score');
+  var menuScore = document.getElementById('menu-score');
+  function texteScore() {
+    return I18N.t('texteScore').replace('{c}', categorie === 'tout' ? I18N.t('tousThemes') : I18N.t(categorie).toLowerCase()).replace('{l}', I18N.t(niveau).toLowerCase())
+      .replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', ordre.length);
+  }
+  btnScore.addEventListener('click', function () {
+    if (mobile && navigator.share) {
+      navigator.share({ title: I18N.t('pageTitle'), text: texteScore(), url: lienJeu() }).catch(function () {});
+      return;
+    }
+    var ouvrir = menuScore.hidden;
+    menuScore.hidden = !ouvrir; btnScore.setAttribute('aria-expanded', String(ouvrir));
+  });
+  menuScore.addEventListener('click', function (e) {
+    var bt = e.target.closest('[data-score]');
+    if (!bt) return;
+    var reseau = bt.getAttribute('data-score');
+    if (reseau === 'copier') {
+      var msg = texteScore() + ' ' + lienJeu();
+      var fait = function () { dire('scoreCopie'); };
+      if (navigator.clipboard) navigator.clipboard.writeText(msg).then(fait, function () { prompt('', msg); });
+      else prompt('', msg);
+      return;
+    }
+    window.open(urlReseau(reseau, texteScore(), lienJeu()), '_blank');
   });
   var elCategories = document.getElementById('categories');
   CATEGORIES.forEach(function (c) {
@@ -1008,6 +1050,7 @@ I18N.register({
      les 10 images. */
   function preparer() {
     delete btnSuivante.dataset.fin;
+    btnScore.hidden = true; menuScore.hidden = true; btnScore.setAttribute('aria-expanded', 'false');
     document.body.classList.add('preparation');
     document.getElementById('btn-lancer').focus();
   }
