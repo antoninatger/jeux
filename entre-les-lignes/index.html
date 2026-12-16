@@ -54,6 +54,26 @@
   .tc-credits { margin-top: var(--sp-6); font-size: var(--fs-200); color: var(--txt-secondaire); user-select: text; }
   .tc-credits summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
   .tc-credits ul { margin: var(--sp-2) 0 0 var(--sp-5); }
+  .tc-onglets { display: flex; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
+  .tc-onglet {
+    min-height: 44px; padding: 0 var(--sp-5); border-radius: var(--radius-pill);
+    border: 1px solid var(--bordure); background: var(--surface); color: var(--txt);
+    font: inherit; font-weight: 700; cursor: pointer;
+  }
+  .tc-onglet[aria-pressed="true"] { background: var(--acc); border-color: var(--acc); color: var(--acc-txt, #fff); }
+  .tc-niveaux { display: flex; justify-content: center; flex-wrap: wrap; gap: var(--sp-2); }
+  .tc-niveaux [aria-pressed="true"] { border-color: var(--acc); color: var(--acc); box-shadow: inset 0 0 0 1px var(--acc); }
+  .tc-progres { text-align: center; margin: var(--sp-3) 0; font-size: var(--fs-300); color: var(--txt-secondaire); font-variant-numeric: tabular-nums; }
+  .tc-reponses { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-3); }
+  .tc-reponses button { min-height: 52px; white-space: normal; text-align: center; }
+  .tc-reponses .juste { background: #1a7f5a; border-color: #1a7f5a; color: #fff; }
+  .tc-reponses .faux { background: #b3261e; border-color: #b3261e; color: #fff; }
+  .tc-reponses button:disabled { cursor: default; }
+  .tc-verdict { text-align: center; margin-top: var(--sp-3); font-size: var(--fs-400); font-weight: 700; }
+  .tc-verdict[hidden], #mode-jouer[hidden], #mode-creer[hidden] { display: none; }
+  #mode-jouer .illusion__commandes { justify-content: center; }
+  body.jouer #btn-partage-image, body.jouer #menu-image { display: none !important; }
+  @media (max-width: 480px) { .tc-reponses { grid-template-columns: 1fr; } }
   .tc-reglages {
     display: grid;
     grid-template-columns: auto 1fr 4.5em;
@@ -96,6 +116,11 @@
 
   <h1 data-i18n="pageTitle">Entre les lignes</h1>
 
+  <div class="tc-onglets">
+    <button type="button" class="tc-onglet" id="onglet-jouer" aria-pressed="true" data-i18n="jouer">Jouer</button>
+    <button type="button" class="tc-onglet" id="onglet-creer" aria-pressed="false" data-i18n="creer">Créer</button>
+  </div>
+
   <div class="tc-scene" id="scene">
     <div class="tc-vide" id="vide">
       <button type="button" class="illusion__btn illusion__btn--plein" id="btn-charger-vide" data-i18n="charger">Charger une image</button>
@@ -103,7 +128,24 @@
     <canvas id="toile" hidden></canvas>
   </div>
   <p class="tc-pct" id="pct" hidden><strong id="visible">–</strong> <span data-i18n="pctSuite">de l'image visible</span></p>
+  <p class="tc-legende" id="legende" hidden></p>
   <input type="file" id="fichier" accept="image/*" hidden>
+
+  <div id="mode-jouer">
+    <div class="tc-niveaux" role="group" aria-label="Niveau">
+      <button type="button" class="illusion__btn" data-niveau="facile" aria-pressed="false" data-i18n="facile">Facile</button>
+      <button type="button" class="illusion__btn" data-niveau="moyen" aria-pressed="true" data-i18n="moyen">Moyen</button>
+      <button type="button" class="illusion__btn" data-niveau="difficile" aria-pressed="false" data-i18n="difficile">Difficile</button>
+    </div>
+    <p class="tc-progres" id="progres"></p>
+    <div class="tc-reponses" id="reponses"></div>
+    <p class="tc-verdict" id="verdict" role="status" hidden></p>
+    <div class="illusion__commandes">
+      <button type="button" class="illusion__btn illusion__btn--plein" id="btn-suivante" hidden></button>
+    </div>
+  </div>
+
+  <div id="mode-creer" hidden>
 
   <div class="tc-choix">
     <select id="choix" aria-label="Tableaux célèbres">
@@ -111,7 +153,6 @@
     </select>
     <button type="button" class="illusion__btn" id="btn-hasard" data-i18n="hasard">Une image au hasard</button>
   </div>
-  <p class="tc-legende" id="legende" hidden></p>
 
   <div class="tc-reglages" id="reglages" aria-disabled="true">
     <label for="nb" data-i18n="nb">Nombre de bandes</label>
@@ -141,6 +182,8 @@
     <button type="button" class="illusion__btn" id="btn-plein" data-i18n="plein" hidden>Plein écran</button>
     <button type="button" class="illusion__btn" id="btn-exporter" data-i18n="exporter" hidden>Exporter l'image</button>
     <button type="button" class="illusion__btn illusion__btn--discret" id="btn-zero" data-i18n="zero" hidden>Score à zéro</button>
+  </div>
+
   </div>
 
   <div class="tc-partage">
@@ -186,7 +229,10 @@ I18N.register({
         exporter: "Exporter l'image", partager: "Partager", zero: "Score à zéro",
         pasImage: "Ce fichier n'est pas une image lisible.",
         choix: "Choisir une image célèbre…", hasard: "Une image au hasard",
-        grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages", credits: "Crédits des images", creditsIntro: "Images de Wikimedia Commons, dans le domaine public ou sous licence Creative Commons.",
+        grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages", jouer: "Jouer", creer: "Créer", facile: "Facile", moyen: "Moyen", difficile: "Difficile",
+        progres: "Image {i} sur {n} · Score : {s}", bravo: "Bravo ! +{p} points", rate2: "Raté, c'était : {t}",
+        suivante: "Image suivante", resultats: "Voir le score", fin: "Partie terminée : {s} points. Images trouvées : {j} sur {n}.", rejouer: "Rejouer",
+        credits: "Crédits des images", creditsIntro: "Images de Wikimedia Commons, dans le domaine public ou sous licence Creative Commons.",
         texte: "Saurez-vous reconnaître l'image cachée entre ces lignes ?",
         pctSuite: "de l'image visible", partageImage: "Partager l'image", partageJeu: "Partager le jeu", copier: "Copier le lien",
         lienCopie: "Lien copié.",
@@ -201,7 +247,10 @@ I18N.register({
         exporter: "Export the image", partager: "Share", zero: "Reset score",
         pasImage: "This file is not a readable image.",
         choix: "Pick a famous picture…", hasard: "A random picture",
-        grpTableaux: "Paintings", grpImages: "Places, photos and people", credits: "Image credits", creditsIntro: "Images from Wikimedia Commons, in the public domain or under a Creative Commons licence.",
+        grpTableaux: "Paintings", grpImages: "Places, photos and people", jouer: "Play", creer: "Create", facile: "Easy", moyen: "Medium", difficile: "Hard",
+        progres: "Picture {i} of {n} · Score: {s}", bravo: "Well done! +{p} points", rate2: "Missed, it was: {t}",
+        suivante: "Next picture", resultats: "See the score", fin: "Game over: {s} points. Pictures found: {j} of {n}.", rejouer: "Play again",
+        credits: "Image credits", creditsIntro: "Images from Wikimedia Commons, in the public domain or under a Creative Commons licence.",
         texte: "Can you recognise the picture hidden between these lines?",
         pctSuite: "of the picture visible", partageImage: "Share the image", partageJeu: "Share the game", copier: "Copy link",
         lienCopie: "Link copied.",
@@ -337,7 +386,7 @@ I18N.register({
     if (revelee) { menuImage.hidden = true; b.partageImage.setAttribute('aria-expanded', 'false'); note.hidden = true; }
   }
 
-  function chargerFichier(f, tableau) {
+  function chargerFichier(f, tableau, apres) {
     if (!f) return;
     var url = URL.createObjectURL(f);
     var img = new Image();
@@ -359,6 +408,7 @@ I18N.register({
       ajuster();
       [b.charger, b.plein, b.zero].forEach(function (x) { x.hidden = false; });
       majAffichage();
+      if (apres) apres();
     };
     img.onerror = function () { URL.revokeObjectURL(url); alert(I18N.t('pasImage')); };
     img.src = url;
@@ -424,10 +474,10 @@ I18N.register({
     li.textContent = (en ? t[2] : t[1]) + ' : ' + t[3];
     ulCredits.appendChild(li);
   });
-  function chargerTableau(i) {
+  function chargerTableau(i, apres) {
     var t = TABLEAUX[i];
     fetch('images/' + t[0] + '.jpg').then(function (r) { return r.blob(); }).then(function (blob) {
-      chargerFichier(new File([blob], t[0].split('/')[1] + '.jpg', { type: 'image/jpeg' }), t);
+      chargerFichier(new File([blob], t[0].split('/')[1] + '.jpg', { type: 'image/jpeg' }), t, apres);
     });
   }
   choix.addEventListener('change', function () { if (choix.value !== '') chargerTableau(Number(choix.value)); });
@@ -606,7 +656,122 @@ I18N.register({
     window.open(urlReseau(reseau, I18N.t('texteJeu'), lienJeu()), '_blank');
   });
 
+  /* Mode « Jouer » (par défaut) : une partie de 10 images tirées au hasard
+     parmi les 30 du menu, sans doublon. Le niveau règle les bandes :
+     facile 25 bandes de 1 % (25 % visible), moyen 15 bandes de 0,5 % (7,5 %,
+     comme le Van Gogh), difficile 10 bandes de 0,3 % (3 %). Les bandes sont
+     posées à un endroit au hasard à chaque image. On choisit parmi quatre
+     réponses ; une bonne réponse rapporte les points du réglage (100 divisé
+     par le pourcentage visible : 4, 13 ou 33). */
+  var NIVEAUX = { facile: [25, 10], moyen: [15, 5], difficile: [10, 3] };
+  var PARTIE = 10;
+  var niveau = 'moyen', ordre = [], rang = 0, scoreJeu = 0, trouvees = 0, repondu = false;
+  var modeJouer = document.getElementById('mode-jouer');
+  var modeCreer = document.getElementById('mode-creer');
+  var ongletJouer = document.getElementById('onglet-jouer');
+  var ongletCreer = document.getElementById('onglet-creer');
+  var elProgres = document.getElementById('progres');
+  var elReponses = document.getElementById('reponses');
+  var elVerdict = document.getElementById('verdict');
+  var btnSuivante = document.getElementById('btn-suivante');
+
+  function melange(a) {
+    for (var i = a.length - 1; i > 0; i--) { var k = Math.floor(Math.random() * (i + 1)); var x = a[i]; a[i] = a[k]; a[k] = x; }
+    return a;
+  }
+  function titre(t) { return en ? t[2] : t[1]; }
+  function majProgres() {
+    elProgres.textContent = I18N.t('progres').replace('{i}', Math.min(rang + 1, PARTIE)).replace('{n}', PARTIE).replace('{s}', scoreJeu);
+  }
+  function nouvellePartie() {
+    ordre = melange(TABLEAUX.map(function (t, i) { return i; })).slice(0, PARTIE);
+    rang = 0; scoreJeu = 0; trouvees = 0;
+    poserImage();
+  }
+  function poserImage() {
+    var r = NIVEAUX[niveau];
+    nb.value = r[0]; larg.value = r[1]; pos.value = 10 + Math.floor(Math.random() * 80);
+    repondu = false;
+    elVerdict.hidden = true; btnSuivante.hidden = true;
+    elReponses.innerHTML = '';
+    majProgres();
+    var juste = ordre[rang];
+    chargerTableau(juste, function () {
+      // Trois mauvaises réponses prises au hasard, puis les quatre mélangées.
+      var autres = melange(TABLEAUX.map(function (t, i) { return i; }).filter(function (i) { return i !== juste; })).slice(0, 3);
+      melange(autres.concat([juste])).forEach(function (i) {
+        var bt = document.createElement('button');
+        bt.type = 'button'; bt.className = 'illusion__btn';
+        bt.textContent = titre(TABLEAUX[i]);
+        bt.addEventListener('click', function () { repondre(i, bt); });
+        elReponses.appendChild(bt);
+      });
+    });
+  }
+  function repondre(i, bt) {
+    if (repondu) return;
+    repondu = true;
+    var juste = ordre[rang];
+    var gagne = i === juste;
+    var p = points();
+    if (gagne) { scoreJeu += p; trouvees++; }
+    Array.prototype.forEach.call(elReponses.children, function (x) {
+      x.disabled = true;
+      if (x.textContent === titre(TABLEAUX[juste])) x.classList.add('juste');
+    });
+    if (!gagne) bt.classList.add('faux');
+    elVerdict.textContent = gagne ? I18N.t('bravo').replace('{p}', p) : I18N.t('rate2').replace('{t}', titre(TABLEAUX[juste]));
+    elVerdict.hidden = false;
+    revelee = true; majAffichage();
+    majProgres();
+    btnSuivante.textContent = I18N.t(rang + 1 >= PARTIE ? 'resultats' : 'suivante');
+    btnSuivante.hidden = false;
+    btnSuivante.focus();
+  }
+  btnSuivante.addEventListener('click', function () {
+    if (rang + 1 >= PARTIE && !btnSuivante.dataset.fin) {
+      // Fin de partie : le bilan, puis « Rejouer ».
+      elReponses.innerHTML = '';
+      elVerdict.textContent = I18N.t('fin').replace('{s}', scoreJeu).replace('{j}', trouvees).replace('{n}', PARTIE);
+      elProgres.textContent = '';
+      btnSuivante.textContent = I18N.t('rejouer');
+      btnSuivante.dataset.fin = '1';
+      return;
+    }
+    if (btnSuivante.dataset.fin) { delete btnSuivante.dataset.fin; nouvellePartie(); return; }
+    rang++;
+    poserImage();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-niveau]'), function (bt) {
+    bt.addEventListener('click', function () {
+      niveau = bt.getAttribute('data-niveau');
+      Array.prototype.forEach.call(document.querySelectorAll('[data-niveau]'), function (x) {
+        x.setAttribute('aria-pressed', String(x === bt));
+      });
+      delete btnSuivante.dataset.fin;
+      nouvellePartie();
+    });
+  });
+
+  function choisirMode(jouer) {
+    modeJouer.hidden = !jouer; modeCreer.hidden = jouer;
+    ongletJouer.setAttribute('aria-pressed', String(jouer));
+    ongletCreer.setAttribute('aria-pressed', String(!jouer));
+    document.body.classList.toggle('jouer', jouer);
+    menuImage.hidden = true; note.hidden = true;
+    if (jouer) { delete btnSuivante.dataset.fin; nouvellePartie(); }
+    else {
+      // En mode Créer, on repart des bandes visibles et des réglages libres.
+      revelee = false; compte = false; enCours = null; choix.value = '';
+      nb.value = 15; larg.value = 5; pos.value = 50;
+      majAffichage();
+    }
+  }
+  ongletJouer.addEventListener('click', function () { if (modeJouer.hidden) choisirMode(true); });
+  ongletCreer.addEventListener('click', function () { if (modeCreer.hidden) choisirMode(false); });
+
   majAffichage();
+  choisirMode(true);
 })();
 </script>
 </main>
