@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title data-i18n="pageTitle">Entre les lignes</title>
-<meta name="description" content="Une image cachée derrière quelques bandes : saurez-vous la reconnaître ? Tableaux, célébrités, monuments, espace, animaux.">
+<meta name="description" content="Une image cachée derrière quelques bandes : saurez-vous la reconnaître ? Tableaux, célébrités, monuments, espace, animaux, objets et inventions.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Entre les lignes">
 <meta property="og:description" content="Une image cachée derrière quelques bandes : saurez-vous la reconnaître ?">
@@ -280,7 +280,7 @@ I18N.register({
         pasImage: "Ce fichier n'est pas une image lisible.",
         choix: "Choisir une image célèbre…", hasard: "Une image au hasard",
         grpTableaux: "Tableaux", grpImages: "Lieux, photos et personnages",
-        tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", jouer: "Jouer", creer: "Créer",
+        tout: "Tout", tableaux: "Tableaux", celebrites: "Célébrités", monuments: "Monuments", espace: "Espace", animaux: "Animaux", objets: "Objets et inventions", jouer: "Jouer", creer: "Créer",
         facile: "Facile", moyen: "Moyen", difficile: "Difficile", theme: "Thème", niveau: "Niveau",
         lancer: "Lancer la partie (10 images)", partageScore: "Partager mon score", telechargerScore: "Télécharger l'image", trouveesSur: "{j} images trouvées sur {n}", niveauDe: "niveau {l}", pointsMot: "points", copierScore: "Copier le message", scoreCopie: "Message copié.",
         texteScore: "Entre les lignes ({c}, niveau {l}) : {s} points, {j} sur {n} images trouvées. Saurez-vous faire mieux ?", tousThemes: "tous thèmes", nouvelle: "Nouvelle partie", aideMoyen: "Passer en moyen ({p} points au lieu de {q})", aideFacile: "Passer en facile ({p} points au lieu de {q})",
@@ -303,7 +303,7 @@ I18N.register({
         pasImage: "This file is not a readable image.",
         choix: "Pick a famous picture…", hasard: "A random picture",
         grpTableaux: "Paintings", grpImages: "Places, photos and people",
-        tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", jouer: "Play", creer: "Create",
+        tout: "All", tableaux: "Paintings", celebrites: "Famous people", monuments: "Landmarks", espace: "Space", animaux: "Animals", objets: "Objects and inventions", jouer: "Play", creer: "Create",
         facile: "Easy", moyen: "Medium", difficile: "Hard", theme: "Theme", niveau: "Level",
         lancer: "Start the game (10 pictures)", partageScore: "Share my score", telechargerScore: "Download the image", trouveesSur: "{j} pictures found out of {n}", niveauDe: "{l} level", pointsMot: "points", copierScore: "Copy the message", scoreCopie: "Message copied.",
         texteScore: "Between the lines ({c}, {l} level): {s} points, {j} out of {n} pictures found. Can you beat that?", tousThemes: "all themes", nouvelle: "New game", aideMoyen: "Switch to medium ({p} points instead of {q})", aideFacile: "Switch to easy ({p} points instead of {q})",
@@ -474,7 +474,7 @@ I18N.register({
     img.src = url;
   }
 
-  /* 159 images célèbres libres (Wikimedia Commons : domaine public ou
+  /* 260 images célèbres libres (Wikimedia Commons : domaine public ou
      Creative Commons), les tableaux dans tableaux/ et les autres dans
      celebres/, pour qui n'a pas d'image sous la main. Le dernier champ est
      la catégorie, utilisée par le mode Jouer et par les groupes du menu. Le menu ne montre que
@@ -640,7 +640,110 @@ I18N.register({
     ['tableaux/escarpolette', 'L\'Escarpolette', 'The Swing', 'Jean-Honoré Fragonard, vers 1767', 'tableaux'],
     ['tableaux/charrette-foin', 'La Charrette de foin', 'The Hay Wain', 'John Constable, 1821', 'tableaux'],
     ['tableaux/joueurs-cartes', 'Les Joueurs de cartes', 'The Card Players', 'Paul Cézanne, vers 1892-1895', 'tableaux'],
-    ['celebres/renard', 'Un renard roux', 'A red fox', 'ClaudiaTen (CC BY-SA 4.0)', 'animaux']
+    ['celebres/renard', 'Un renard roux', 'A red fox', 'ClaudiaTen (CC BY-SA 4.0)', 'animaux'],
+    // Décembre 2026 : 101 images de plus, toutes très connues (on doit pouvoir les reconnaître
+    // à moitié cachées), et le thème « Objets et inventions ».
+    ['tableaux/ecole-athenes', 'L\'École d\'Athènes', 'The School of Athens', 'Raphaël, vers 1511', 'tableaux'],
+    ['tableaux/dame-hermine', 'La Dame à l\'hermine', 'Lady with an Ermine', 'Léonard de Vinci, vers 1490', 'tableaux'],
+    ['tableaux/coquelicots', 'Les Coquelicots', 'Poppies', 'Claude Monet, 1873', 'tableaux'],
+    ['tableaux/nympheas', 'Les Nymphéas', 'Water Lilies', 'Claude Monet, 1906', 'tableaux'],
+    ['tableaux/desespere', 'Le Désespéré', 'The Desperate Man', 'Gustave Courbet, vers 1843-1845', 'tableaux'],
+    ['tableaux/dejeuner-canotiers', 'Le Déjeuner des canotiers', 'Luncheon of the Boating Party', 'Auguste Renoir, 1880-1881', 'tableaux'],
+    ['tableaux/bonaparte-alpes', 'Bonaparte franchissant le Grand-Saint-Bernard', 'Napoleon Crossing the Alps', 'Jacques-Louis David, 1801', 'tableaux'],
+    ['tableaux/mort-marat', 'La Mort de Marat', 'The Death of Marat', 'Jacques-Louis David, 1793', 'tableaux'],
+    ['tableaux/champ-corbeaux', 'Champ de blé aux corbeaux', 'Wheatfield with Crows', 'Vincent van Gogh, 1890', 'tableaux'],
+    ['tableaux/femme-ombrelle', 'La Femme à l\'ombrelle', 'Woman with a Parasol', 'Claude Monet, 1875', 'tableaux'],
+    ['celebres/louis-xiv', 'Louis XIV', 'Louis XIV', 'Hyacinthe Rigaud, 1701', 'celebrites'],
+    ['celebres/jeanne-darc', 'Jeanne d\'Arc', 'Joan of Arc', 'Jean-Auguste-Dominique Ingres, 1854', 'celebrites'],
+    ['celebres/moliere', 'Molière', 'Molière', 'Pierre Mignard, vers 1658', 'celebrites'],
+    ['celebres/voltaire', 'Voltaire', 'Voltaire', 'Nicolas de Largillière, vers 1718', 'celebrites'],
+    ['celebres/bach', 'Jean-Sébastien Bach', 'Johann Sebastian Bach', 'Elias Gottlob Haussmann, 1748', 'celebrites'],
+    ['celebres/chopin', 'Frédéric Chopin', 'Frédéric Chopin', 'Louis-Auguste Bisson, 1849', 'celebrites'],
+    ['celebres/freud', 'Sigmund Freud', 'Sigmund Freud', 'Max Halberstadt, vers 1921', 'celebrites'],
+    ['celebres/edison', 'Thomas Edison', 'Thomas Edison', 'Louis Bachrach, vers 1922', 'celebrites'],
+    ['celebres/gustave-eiffel', 'Gustave Eiffel', 'Gustave Eiffel', 'Nadar, 1888', 'celebrites'],
+    ['celebres/neil-armstrong', 'Neil Armstrong', 'Neil Armstrong', 'NASA, 1969', 'celebrites'],
+    ['celebres/muhammad-ali', 'Mohamed Ali', 'Muhammad Ali', 'Ira Rosenberg, 1967', 'celebrites'],
+    ['celebres/josephine-baker', 'Joséphine Baker', 'Josephine Baker', 'Studio Harcourt, 1940', 'celebrites'],
+    ['celebres/de-gaulle', 'Charles de Gaulle', 'Charles de Gaulle', 'Office of War Information, vers 1942', 'celebrites'],
+    ['celebres/bob-marley', 'Bob Marley', 'Bob Marley', 'Domaine public, 1976', 'celebrites'],
+    ['celebres/steve-jobs', 'Steve Jobs', 'Steve Jobs', 'Matthew Yohe (CC BY-SA 3.0)', 'celebrites'],
+    ['celebres/marie-antoinette', 'Marie-Antoinette', 'Marie Antoinette', 'Élisabeth Vigée Le Brun, 1783', 'celebrites'],
+    ['celebres/elizabeth-ii', 'La reine Elizabeth II', 'Queen Elizabeth II', 'Donald McKague, 1958', 'celebrites'],
+    ['celebres/michael-jackson', 'Michael Jackson', 'Michael Jackson', 'Matthew Rolston, Epic Records, 1983', 'celebrites'],
+    ['celebres/pele', 'Pelé', 'Pelé', 'AFP/Scanpix, 1960', 'celebrites'],
+    ['celebres/zidane', 'Zinédine Zidane', 'Zinedine Zidane', 'Raphaël Labbé (CC BY-SA 2.0)', 'celebrites'],
+    ['celebres/freddie-mercury', 'Freddie Mercury', 'Freddie Mercury', 'Carl Lender (CC BY-SA 3.0)', 'celebrites'],
+    ['celebres/usain-bolt', 'Usain Bolt', 'Usain Bolt', 'Barcex (CC BY-SA 4.0)', 'celebrites'],
+    ['celebres/chenonceau', 'Le château de Chenonceau', 'Château de Chenonceau', 'Wladyslaw (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/carcassonne', 'La cité de Carcassonne', 'Carcassonne', 'Chensiyuan (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/tour-londres', 'La tour de Londres', 'The Tower of London', 'Duncan (CC BY 2.0)', 'monuments'],
+    ['celebres/mosquee-bleue', 'La Mosquée bleue d\'Istanbul', 'The Blue Mosque, Istanbul', 'Pedro Szekely (CC BY-SA 2.0)', 'monuments'],
+    ['celebres/cathedrale-cologne', 'La cathédrale de Cologne', 'Cologne Cathedral', 'Raimond Spekking (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/uluru', 'Uluru', 'Uluru', 'Ek2030372672 (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/fontaine-trevi', 'La fontaine de Trevi', 'The Trevi Fountain', 'NikonZ7II (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/pantheon-rome', 'Le Panthéon de Rome', 'The Pantheon, Rome', 'NikonZ7II (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/kremlin', 'Le Kremlin de Moscou', 'The Moscow Kremlin', 'Pavel Kazachkov (CC BY 2.0)', 'monuments'],
+    ['celebres/abou-simbel', 'Les temples d\'Abou Simbel', 'Abu Simbel', 'youssef_alam (CC BY 3.0)', 'monuments'],
+    ['celebres/maison-blanche', 'La Maison-Blanche', 'The White House', 'Cezary Piwowarczyk (CC BY-SA 4.0)', 'monuments'],
+    ['celebres/capitole', 'Le Capitole de Washington', 'The United States Capitol', 'Martin Falbisoner (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/cervin', 'Le Cervin', 'The Matterhorn', 'chil, Zacharie Grossen (CC BY-SA 3.0)', 'monuments'],
+    ['celebres/pluton', 'Pluton', 'Pluto', 'NASA, JHUAPL, SwRI, Alex Parker, 2015', 'espace'],
+    ['celebres/uranus', 'Uranus', 'Uranus', 'NASA, Voyager 2, Ardenau4 (CC0)', 'espace'],
+    ['celebres/saturn-v', 'Le décollage d\'Apollo 11', 'The Apollo 11 launch', 'NASA, 1969', 'espace'],
+    ['celebres/trou-noir', 'Le premier trou noir photographié', 'The first image of a black hole', 'Event Horizon Telescope, 2019 (CC BY 4.0)', 'espace'],
+    ['celebres/falaises-cosmiques', 'Les Falaises cosmiques', 'The Cosmic Cliffs', 'NASA, ESA, CSA, STScI, 2022', 'espace'],
+    ['celebres/jwst', 'Le télescope spatial James Webb', 'The James Webb Space Telescope', 'NASA', 'espace'],
+    ['celebres/zebre', 'Un zèbre', 'A zebra', 'Yathin S Krishnappa (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/girafe', 'Une girafe', 'A giraffe', 'Giles Laurent (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/kangourou', 'Des kangourous', 'Kangaroos', 'PotMart186 (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/crocodile', 'Des crocodiles du Nil', 'Nile crocodiles', 'Dewet (CC BY-SA 2.0)', 'animaux'],
+    ['celebres/tortue-marine', 'Une tortue marine', 'A sea turtle', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/baleine', 'Une baleine à bosse', 'A humpback whale', 'Juan Cruzado Cortés (CC BY 4.0)', 'animaux'],
+    ['celebres/ours-brun', 'Un ours brun', 'A brown bear', 'Yathin S Krishnappa (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/rainette', 'Une rainette aux yeux rouges', 'A red-eyed tree frog', 'Geoff Gallice (CC BY 2.0)', 'animaux'],
+    ['celebres/monarque', 'Un papillon monarque', 'A monarch butterfly', 'Thomas Bresson (CC BY 2.0)', 'animaux'],
+    ['celebres/cameleon', 'Un caméléon', 'A chameleon', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/lynx', 'Un lynx', 'A lynx', 'Aconcagua (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/macareux', 'Un macareux moine', 'An Atlantic puffin', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/orang-outan', 'Un orang-outan', 'An orangutan', 'Nanosanchez (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/suricate', 'Des suricates', 'Meerkats', 'Charles J. Sharp (CC BY-SA 4.0)', 'animaux'],
+    ['celebres/requin', 'Un grand requin blanc', 'A great white shark', 'Terry Goss (CC BY 2.5)', 'animaux'],
+    ['celebres/chat', 'Un chat', 'A cat', 'Karin Langner-Bahmann (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/chien', 'Un golden retriever', 'A golden retriever', 'Janneke Vreugdenhil, domaine public', 'animaux'],
+    ['celebres/cheval', 'Des chevaux', 'Horses', 'François Marchal (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/abeille', 'Une abeille', 'A honey bee', 'Andreas Trepte (CC BY-SA 2.5)', 'animaux'],
+    ['celebres/ecureuil', 'Un écureuil roux', 'A red squirrel', 'Peter Trimming (CC BY 2.0)', 'animaux'],
+    ['celebres/cerf', 'Un cerf', 'A red deer', 'Luc Viatour (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/coccinelle-insecte', 'Une coccinelle', 'A ladybird', 'Dominik Stodulski (CC BY-SA 3.0)', 'animaux'],
+    ['celebres/escargot', 'Un escargot', 'A snail', 'Domaine public', 'animaux'],
+    ['celebres/ampoule', 'Une ampoule électrique', 'A light bulb', 'KMJ (CC BY-SA 3.0)', 'objets'],
+    ['celebres/telephone-cadran', 'Un téléphone à cadran', 'A rotary phone', 'R Sull (CC BY-SA 3.0)', 'objets'],
+    ['celebres/machine-a-ecrire', 'Une machine à écrire', 'A typewriter', 'GodeNehler (CC BY-SA 4.0)', 'objets'],
+    ['celebres/boussole', 'Une boussole', 'A compass', 'Jacek Halicki (CC BY-SA 4.0)', 'objets'],
+    ['celebres/sablier', 'Un sablier', 'An hourglass', 'S Sepp (CC BY-SA 3.0)', 'objets'],
+    ['celebres/locomotive', 'Une locomotive à vapeur', 'A steam locomotive', 'PTG Dudva (CC BY-SA 3.0)', 'objets'],
+    ['celebres/avion-wright', 'Le premier vol des frères Wright', 'The Wright brothers\' first flight', 'John T. Daniels, 1903', 'objets'],
+    ['celebres/ford-t', 'Une Ford T', 'A Ford Model T', 'ModelTMitch, domaine public', 'objets'],
+    ['celebres/montgolfiere', 'Une montgolfière', 'A hot-air balloon', 'Kropsoq (CC BY-SA 3.0)', 'objets'],
+    ['celebres/concorde', 'Le Concorde', 'Concorde', 'Eduard Marmet (CC BY-SA 3.0)', 'objets'],
+    ['celebres/microscope', 'Un microscope', 'A microscope', 'Yakuzakorat (CC BY 4.0)', 'objets'],
+    ['celebres/globe', 'Un globe terrestre', 'A globe', 'David Keddie (CC BY-SA 4.0)', 'objets'],
+    ['celebres/disquette', 'Des disquettes', 'Floppy disks', 'George Chernilevsky, domaine public', 'objets'],
+    ['celebres/cassette', 'Une cassette audio', 'A cassette tape', 'Thegreenj (CC BY-SA 3.0)', 'objets'],
+    ['celebres/vinyle', 'Des disques vinyle', 'Vinyl records', 'Banfield (CC BY-SA 3.0)', 'objets'],
+    ['celebres/boulier', 'Un boulier', 'An abacus', 'Pearson Scott Foresman, domaine public', 'objets'],
+    ['celebres/hindenburg', 'L\'incendie du dirigeable Hindenburg', 'The Hindenburg disaster', 'Sam Shere, 1937', 'objets'],
+    ['celebres/montre-gousset', 'Une montre à gousset', 'A pocket watch', 'ElooKoN (CC BY-SA 4.0)', 'objets'],
+    ['celebres/stylo-plume', 'Un stylo plume', 'A fountain pen', 'Petar Milošević (CC BY-SA 4.0)', 'objets'],
+    ['celebres/deux-chevaux', 'Une 2 CV Citroën', 'A Citroën 2CV', 'Alexander Migl (CC BY-SA 4.0)', 'objets'],
+    ['celebres/coccinelle', 'Une Coccinelle Volkswagen', 'A Volkswagen Beetle', 'Vwexport1300 (CC BY-SA 3.0)', 'objets'],
+    ['celebres/spoutnik', 'Spoutnik 1', 'Sputnik 1', 'Andrey Butko (CC BY-SA 3.0)', 'objets'],
+    ['celebres/enigma', 'La machine Enigma', 'The Enigma machine', 'Alessandro Nassiri (CC BY-SA 4.0)', 'objets'],
+    ['celebres/appareil-photo', 'Un appareil photo Kodak Brownie', 'A Kodak Brownie camera', 'cogdogblog (CC0)', 'objets'],
+    ['celebres/titanic', 'Le Titanic', 'The Titanic', 'Francis Godolphin Osbourne Stuart, 1912', 'objets'],
+    ['celebres/tgv', 'Un TGV', 'A TGV high-speed train', 'Florianol45 (CC BY-SA 4.0)', 'objets'],
+    ['celebres/machine-a-coudre', 'Une machine à coudre', 'A sewing machine', 'Vincent de Groot (CC BY-SA 4.0)', 'objets']
   ];
   var choix = document.getElementById('choix');
   var legende = document.getElementById('legende');
@@ -648,7 +751,7 @@ I18N.register({
   var en = document.documentElement.lang === 'en';
   var groupes = {};
   // Les groupes du menu, dans l'ordre des catégories du mode Jouer.
-  ['tableaux', 'celebrites', 'monuments', 'espace', 'animaux'].forEach(function (c) {
+  ['tableaux', 'celebrites', 'monuments', 'espace', 'animaux', 'objets'].forEach(function (c) {
     groupes[c] = document.createElement('optgroup');
     groupes[c].label = I18N.t(c);
     choix.appendChild(groupes[c]);
@@ -862,7 +965,7 @@ I18N.register({
      par le pourcentage visible : 4, 13 ou 33). */
   var NIVEAUX = { facile: [25, 10], moyen: [15, 5], difficile: [10, 3] };
   var PARTIE = 10;
-  var CATEGORIES = ['tout', 'tableaux', 'celebrites', 'monuments', 'espace', 'animaux'];
+  var CATEGORIES = ['tout', 'tableaux', 'celebrites', 'monuments', 'espace', 'animaux', 'objets'];
   var categorie = 'tout';
   var resultats = [];   // trouvée ou non, image par image, pour l'image du score
   var niveau = 'moyen', ordre = [], rang = 0, scoreJeu = 0, trouvees = 0, repondu = false;
@@ -1040,7 +1143,41 @@ I18N.register({
     'sainte-sophie': ['sainte sophie', 'hagia sophia', 'istanbul'], 'chichen-itza': ['chichen itza', 'pyramide maya', 'maya'], 'alhambra': ['alhambra', 'grenade', 'granada'],
     'porte-brandebourg': ['brandebourg', 'brandenburg', 'berlin'], 'chambord': ['chambord'], 'voyageur': ['voyageur', 'mer de nuages', 'wanderer', 'friedrich'],
     'arnolfini': ['arnolfini', 'van eyck'], 'terrasse-cafe': ['terrasse', 'cafe'], 'iris': ['iris'],
-    'escarpolette': ['escarpolette', 'balancoire', 'swing', 'fragonard'], 'charrette-foin': ['charrette', 'foin', 'hay wain', 'constable'], 'joueurs-cartes': ['joueurs de cartes', 'card players', 'cezanne']
+    'escarpolette': ['escarpolette', 'balancoire', 'swing', 'fragonard'], 'charrette-foin': ['charrette', 'foin', 'hay wain', 'constable'], 'joueurs-cartes': ['joueurs de cartes', 'card players', 'cezanne'],
+    'ecole-athenes': ['ecole d athenes', 'athenes', 'school of athens', 'raphael'], 'dame-hermine': ['dame a l hermine', 'hermine', 'ermine'], 'coquelicots': ['coquelicot', 'poppies', 'poppy', 'champ de coquelicots'],
+    'nympheas': ['nympheas', 'nymphea', 'water lilies', 'nenuphar', 'nenuphars'], 'desespere': ['desespere', 'desperate man', 'courbet'], 'dejeuner-canotiers': ['dejeuner des canotiers', 'canotiers', 'boating party'],
+    'bonaparte-alpes': ['bonaparte', 'napoleon', 'grand saint bernard', 'alpes', 'alps'], 'mort-marat': ['marat', 'mort de marat'], 'champ-corbeaux': ['corbeaux', 'champ de ble', 'wheatfield', 'crows'],
+    'femme-ombrelle': ['ombrelle', 'parasol', 'femme a l ombrelle'], 'louis-xiv': ['louis xiv', 'louis 14', 'louis quatorze', 'roi soleil', 'sun king'], 'jeanne-darc': ['jeanne d arc', 'jeanne', 'joan of arc', 'pucelle'],
+    'moliere': ['moliere', 'poquelin'], 'voltaire': ['voltaire', 'arouet'], 'bach': ['bach'],
+    'chopin': ['chopin'], 'freud': ['freud'], 'edison': ['edison'],
+    'gustave-eiffel': ['eiffel', 'gustave eiffel'], 'neil-armstrong': ['armstrong', 'neil armstrong'], 'muhammad-ali': ['ali', 'mohamed ali', 'muhammad ali', 'mohammed ali', 'cassius clay'],
+    'josephine-baker': ['baker', 'josephine baker'], 'de-gaulle': ['de gaulle', 'gaulle', 'general de gaulle'], 'bob-marley': ['marley', 'bob marley'],
+    'steve-jobs': ['jobs', 'steve jobs'], 'marie-antoinette': ['marie antoinette', 'antoinette'], 'elizabeth-ii': ['elizabeth', 'elisabeth', 'reine d angleterre', 'queen'],
+    'michael-jackson': ['jackson', 'michael jackson'], 'pele': ['pele'], 'zidane': ['zidane', 'zizou'],
+    'freddie-mercury': ['mercury', 'freddie mercury', 'queen'], 'usain-bolt': ['bolt', 'usain bolt'], 'chenonceau': ['chenonceau', 'chenonceaux'],
+    'carcassonne': ['carcassonne'], 'tour-londres': ['tour de londres', 'tower of london'], 'mosquee-bleue': ['mosquee bleue', 'blue mosque', 'sultan ahmet', 'istanbul'],
+    'cathedrale-cologne': ['cologne', 'koln', 'kolner dom'], 'uluru': ['uluru', 'ayers rock'], 'fontaine-trevi': ['trevi', 'fontaine de trevi'],
+    'pantheon-rome': ['pantheon', 'pantheon de rome'], 'kremlin': ['kremlin', 'moscou', 'moscow'], 'abou-simbel': ['abou simbel', 'abu simbel', 'ramses'],
+    'maison-blanche': ['maison blanche', 'white house'], 'capitole': ['capitole', 'capitol', 'washington'], 'cervin': ['cervin', 'matterhorn'],
+    'pluton': ['pluton', 'pluto'], 'uranus': ['uranus'], 'saturn-v': ['apollo', 'apollo 11', 'saturn v', 'saturne v', 'fusee', 'rocket'],
+    'trou-noir': ['trou noir', 'black hole', 'm87'], 'falaises-cosmiques': ['falaises cosmiques', 'cosmic cliffs', 'carene', 'carina', 'nebuleuse', 'nebula'], 'jwst': ['james webb', 'webb', 'jwst', 'telescope'],
+    'zebre': ['zebre', 'zebra'], 'girafe': ['girafe', 'giraffe'], 'kangourou': ['kangourou', 'kangaroo'],
+    'crocodile': ['crocodile', 'croco', 'alligator'], 'tortue-marine': ['tortue', 'turtle', 'tortue de mer', 'tortue marine'], 'baleine': ['baleine', 'whale', 'baleine a bosse'],
+    'ours-brun': ['ours', 'bear', 'grizzly', 'ours brun'], 'rainette': ['grenouille', 'rainette', 'frog', 'tree frog'], 'monarque': ['papillon', 'butterfly', 'monarque', 'monarch'],
+    'cameleon': ['cameleon', 'chameleon'], 'lynx': ['lynx'], 'macareux': ['macareux', 'puffin'],
+    'orang-outan': ['orang outan', 'orang outang', 'orangutan', 'orangoutan'], 'suricate': ['suricate', 'meerkat'], 'requin': ['requin', 'shark', 'requin blanc'],
+    'chat': ['chat', 'cat', 'siamois', 'chaton'], 'chien': ['chien', 'dog', 'golden retriever', 'retriever', 'labrador'], 'cheval': ['cheval', 'chevaux', 'horse', 'horses'],
+    'abeille': ['abeille', 'bee', 'honey bee'], 'ecureuil': ['ecureuil', 'squirrel'], 'cerf': ['cerf', 'deer', 'stag', 'biche'],
+    'coccinelle-insecte': ['coccinelle', 'ladybird', 'ladybug'], 'escargot': ['escargot', 'snail', 'limacon'], 'ampoule': ['ampoule', 'light bulb', 'bulb', 'lampe'],
+    'telephone-cadran': ['telephone', 'phone', 'cadran', 'rotary'], 'machine-a-ecrire': ['machine a ecrire', 'typewriter'], 'boussole': ['boussole', 'compass'],
+    'sablier': ['sablier', 'hourglass', 'sand glass'], 'locomotive': ['locomotive', 'train', 'locomotive a vapeur', 'steam'], 'avion-wright': ['wright', 'freres wright', 'avion', 'plane', 'premier vol'],
+    'ford-t': ['ford t', 'ford', 'model t', 'voiture', 'car'], 'montgolfiere': ['montgolfiere', 'balloon', 'ballon', 'hot air balloon'], 'concorde': ['concorde', 'avion', 'plane'],
+    'microscope': ['microscope'], 'globe': ['globe', 'globe terrestre', 'mappemonde', 'terre'], 'disquette': ['disquette', 'floppy', 'floppy disk'],
+    'cassette': ['cassette', 'k7', 'tape', 'cassette audio'], 'vinyle': ['vinyle', 'disque', 'vinyl', 'record', '33 tours', '45 tours'], 'boulier': ['boulier', 'abacus', 'abaque'],
+    'hindenburg': ['hindenburg', 'dirigeable', 'zeppelin', 'airship'], 'montre-gousset': ['montre', 'watch', 'gousset', 'pocket watch'], 'stylo-plume': ['stylo', 'plume', 'fountain pen', 'pen', 'stylo plume'],
+    'deux-chevaux': ['2cv', '2 cv', 'deux chevaux', 'deuche', 'citroen'], 'coccinelle': ['coccinelle', 'beetle', 'volkswagen', 'vw', 'cox'], 'spoutnik': ['spoutnik', 'sputnik', 'satellite'],
+    'enigma': ['enigma'], 'appareil-photo': ['appareil photo', 'camera', 'kodak', 'brownie', 'appareil'], 'titanic': ['titanic', 'paquebot'],
+    'tgv': ['tgv', 'train', 'train a grande vitesse'], 'machine-a-coudre': ['machine a coudre', 'sewing machine', 'singer']
   };
   var PETITS = /\b(le|la|les|l|un|une|des|de|du|d|a|au|aux|et|en|the|of|an)\b/g;
   function normaliser(x) {
