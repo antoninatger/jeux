@@ -36,7 +36,7 @@ Antonin a tranché, dans le cadre de la refonte du site (`Web apps/Refonte site 
 - **Trois jeux restent en accès libre** : Fakemètre, Radar'naque, Agorateur (ex-L'Agora, ex-Arène de rhétorique, dossier `agorateur/`, ex-`agora/` et ex-`arene-rhetorique/`) (Planète connaissance en plus pour le
   primaire, à confirmer).
 - **Tous les autres sont réservés** aux établissements et structures qui l'ont fait venir, avec **un code par établissement**
-  valable l'année scolaire, saisi sur `jeux.antoninatger.com`.
+  valable l'année scolaire, saisi sur le site.
 - Conséquences pour ce dépôt : les jeux réservés doivent **sortir du dépôt public** (dépôt privé + hébergement depuis ce dépôt,
   URL non devinables) ; le portail public `index.html` et le `README.md` ne listent plus que les jeux libres. Une spécification
   sera écrite dans `Refonte site 2026/jeux-reserves/` avant tout code. **Ne pas retirer de jeux du portail avant que cette
