@@ -319,7 +319,7 @@ const SCENARIOS = [
       { "risque": "They push you to place money on a platform they choose: the displayed gains are fake." }
     ],
     "reflexe": "A stranger who wrote “by mistake” and then talks about money or investments: cut it short.",
-    "explication": "This is “pig butchering”: the scammer builds trust, then pushes the victim into a fake crypto/trading platform. Withdrawal becomes impossible. The pattern is documented: the US FTC puts 2024 losses from scams that begin with a simple text message at $470 million, five times the 2020 figure."
+    "explication": "This is “pig butchering”: the scammer builds trust, then pushes the victim into a fake crypto/trading platform. Withdrawal becomes impossible. The pattern is documented: in 2025, a text message was the most common way scammers first made contact, and fake investment platforms cost Americans over $7.9 billion, half of all losses reported to the US FTC (figures published in March 2026)."
   },
   {
     "id": "email-airbnb-horsplateforme",
