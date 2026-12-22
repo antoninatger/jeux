@@ -772,7 +772,7 @@ function openQuestion(q){
 }
 
 function answer(chosen){
-  if(answered) return;
+  if(answered || !activeAsteroid) return; // pas de question ouverte : rien à répondre
   answered=true;
   const q=activeAsteroid.q;
   const ok=chosen===q.answer;
