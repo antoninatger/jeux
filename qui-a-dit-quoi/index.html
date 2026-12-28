@@ -4,8 +4,8 @@
 <meta name="description" content="Dix phrases ou dix mesures de candidats à la présidentielle de 2027. À vous de trouver de qui elles viennent.">
 <meta property="og:type" content="website"><meta property="og:title" content="Qui a dit quoi ?">
 <meta property="og:description" content="Dix phrases ou dix mesures de candidats à la présidentielle de 2027. À vous de trouver de qui elles viennent.">
-<meta property="og:url" content="https://antoninatger.github.io/jeux/qui-a-dit-quoi/">
-<meta property="og:image" content="https://antoninatger.github.io/jeux/qui-a-dit-quoi/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:url" content="https://antoninatger.com/jeux/qui-a-dit-quoi/">
+<meta property="og:image" content="https://antoninatger.com/jeux/qui-a-dit-quoi/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600;700&display=swap">
 <style>
@@ -183,7 +183,7 @@ $('nom').oninput=()=>$('aide').textContent='';$('passe').onclick=()=>vote('?');
 $('quit').onclick=()=>{S.view='home';draw()};
 $('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all){const k=cleRecord(S.mes,S.dur);store.set(k,Math.max(good(),+store.get(k)||0))}}$('say').hidden=true;draw();scrollTo(0,0);viser()};
 // Partage du score : mêmes réseaux que partage.js, avec le score en plus et sans les réponses.
-const URL_JEU='https://antoninatger.github.io/jeux/qui-a-dit-quoi/';
+const URL_JEU='https://antoninatger.com/jeux/qui-a-dit-quoi/';
 function share(){
   const t=`J'ai reconnu ${good()} ${mot(S.mes,2)} sur ${S.ids.length} ${S.dur?'au niveau difficile de':'à'} « Qui a dit quoi ? », le jeu des phrases et des mesures de candidats à la présidentielle 2027. Et vous ?`,e=encodeURIComponent,tout=t+' '+URL_JEU;
   const liens=[['WhatsApp','https://wa.me/?text='+e(tout)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(URL_JEU)],['X','https://x.com/intent/post?text='+e(t)+'&url='+e(URL_JEU)],['Bluesky','https://bsky.app/intent/compose?text='+e(tout)]].map(([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';return a});
