@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<title>Qui a dit quoi ?</title>
+<meta name="description" content="Dix phrases de candidats à la présidentielle de 2027. À vous de trouver qui les a prononcées.">
+<meta property="og:type" content="website"><meta property="og:title" content="Qui a dit quoi ?">
+<meta property="og:description" content="Dix phrases de candidats à la présidentielle de 2027. À vous de trouver qui les a prononcées.">
+<meta property="og:url" content="https://antoninatger.github.io/jeux/qui-a-dit-quoi/">
+<meta property="og:image" content="https://antoninatger.github.io/jeux/qui-a-dit-quoi/apercu.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--bg:#f47a20;--fold:#d95f0c;--lit:#ff9340;--ink:#1d1033;--paper:#fff;--soft:#efeaf6;--violet:#5b2bd9;--ok:#5b2bd9;--no:#c2185b}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#b84e08;--fold:#983c02;--lit:#cb5f14;--paper:#fdf9f5}}
+:root[data-theme=dark]{--bg:#b84e08;--fold:#983c02;--lit:#cb5f14;--paper:#fdf9f5}
+*{box-sizing:border-box;min-width:0}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif;overflow-x:clip;
+background:var(--bg) repeating-linear-gradient(90deg,var(--fold) 0,var(--bg) 26px,var(--lit) 48px,var(--bg) 70px,var(--fold) 96px)}
+main{max-width:860px;margin:auto;padding:0 16px 40px}
+h1,h2,.name{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:4px;min-height:48px}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:3px}
+a{color:var(--violet);font-weight:600}
+[hidden]{display:none!important}
+.rod{height:14px;background:linear-gradient(#f5f3f7,#8d879b);box-shadow:0 3px 0 #0003}
+.sheet{background:var(--paper);box-shadow:0 10px 0 #0002,0 2px 14px #0003;padding:clamp(20px,5vw,44px);margin-top:22px}
+#home h1{font-size:clamp(50px,13vw,104px)}
+#home .sheet p{font-size:18px;max-width:34em;margin:14px 0}
+.go{background:var(--violet);color:#fff;font-weight:700;font-size:18px;padding:12px 26px}
+.alt{background:var(--soft);font-weight:600;padding:12px 20px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px;margin-top:18px;background:var(--ink);color:#fff}
+.top button{background:none;text-decoration:underline;padding:0 4px;min-height:44px}
+#urn{display:flex;gap:5px;list-style:none;margin:0;padding:0}
+#urn li{width:15px;height:21px;border:2px solid #fff9;border-radius:1px}
+#urn .y{background:#fff;border-color:#fff}#urn .n{background:repeating-linear-gradient(45deg,#fff9 0 2px,#0000 2px 5px)}
+#urn .now{border-color:#ffb27a;outline:2px solid #ffb27a}
+#game .sheet{margin-top:0}
+blockquote{margin:0;font-size:clamp(23px,5.2vw,36px);line-height:1.25;font-weight:600;text-wrap:pretty}
+.ask{margin:18px 0 0;font-size:17px}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.bul{background:var(--paper);padding:16px 12px 14px;min-height:92px;text-align:center;border-radius:2px;box-shadow:0 5px 0 #0003;transition:transform .15s}
+.bul:not(:disabled):hover{transform:translateY(-4px)}
+.bul:disabled{cursor:default;color:var(--ink)}
+.bul small{display:block;font-size:14px;line-height:1.3;margin-top:4px}
+.name{display:block;font-size:clamp(19px,4.6vw,27px)}
+.bul.good{background:var(--violet);color:#fff}.bul.bad{background:#ffe3ee;outline:3px solid var(--no)}.bul.dim{opacity:.62}
+.tag{display:block;font-weight:700;font-size:14px;margin-top:6px}
+#game #rep{margin-top:20px}#rep h2{font-size:clamp(26px,6vw,38px)}
+#rep p{margin:10px 0}.src{font-size:15px}
+#stamp{float:right;margin:0 0 8px 14px;border:4px solid var(--violet);color:var(--violet);padding:4px 12px;font:22px/1.2 Anton,Impact,sans-serif;transform:rotate(-7deg);animation:st .28s ease-out}
+#stamp.n{border-color:var(--no);color:var(--no)}
+@keyframes st{from{transform:rotate(-7deg) scale(1.9);opacity:0}}
+#end h2{font-size:clamp(44px,11vw,84px)}
+.share{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.share>*{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;border-radius:4px}
+#sugg h2{font-size:clamp(34px,9vw,60px)}form{display:grid;gap:14px;margin-top:16px}label{font-weight:600}label small{font-weight:400;font-size:14px}
+input,textarea{display:block;width:100%;margin-top:5px;font:16px/1.4 inherit;font-family:inherit;padding:11px 12px;border:2px solid #8d879b;border-radius:4px;background:#fff;color:var(--ink)}
+input:focus,textarea:focus{outline:3px solid var(--violet);outline-offset:1px}textarea{min-height:96px;resize:vertical}.miel{display:none}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:520px){.two{grid-template-columns:1fr}}
+footer a{color:#ffb27a}
+.rev{list-style:none;padding:0;margin:22px 0 0}.rev li{padding:14px 0;border-top:2px solid var(--soft)}
+.rev p{margin:3px 0}
+#say{user-select:all;background:var(--soft);padding:12px;margin-top:14px;white-space:pre-line}
+footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-top:28px}footer p{margin:0 0 8px}footer p:last-child{margin:0}
+@media(max-width:430px){#urn{gap:3px}#urn li{width:11px;height:17px}.sheet{padding:20px 18px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body><div class="rod"></div><main>
+
+<section id="home"><div class="sheet"><h1>Qui a dit quoi ?</h1>
+<p>Une phrase, quatre bulletins. Trouvez quel candidat à la présidentielle de 2027 l'a prononcée. Méfiez-vous de vos certitudes : la gauche parle parfois comme la droite, et l'inverse.</p>
+<p id="best" hidden></p>
+<div class="row"><button class="go" id="start">Jouer 10 citations</button><button class="alt" id="all">Jouer les <span id="tot"></span></button><button class="alt sug">Suggérer une citation</button></div></div>
+<footer><p>Toutes les phrases sont réelles. Chaque réponse donne la date, le contexte et la source.</p><p>Candidats recensés au 28 décembre 2026. La liste officielle sera arrêtée par le Conseil constitutionnel.</p><p>Un jeu d'Antonin Atger. <a href="../index.html">Voir ses autres jeux</a></p></footer></section>
+
+<section id="game" hidden><div class="top"><ol id="urn"></ol><span id="cnt"></span><button id="quit">Quitter</button></div>
+<div class="sheet"><blockquote id="q"></blockquote><p class="ask">Qui l'a dit ?</p></div>
+<div id="opts"></div>
+<div class="sheet" id="rep" hidden aria-live="polite"><div id="stamp"></div><h2 id="who"></h2><p id="ctx"></p><p id="note"></p><p class="src">Source : <a id="src"></a></p><button class="go" id="next"></button></div></section>
+
+<section id="end" hidden><div class="sheet"><h2 id="score"></h2><p id="msg"></p>
+<div class="row"><button class="go" id="again">Rejouer</button><button class="alt sug">Suggérer une citation</button></div>
+<h3>Partager mon score</h3><div class="share" id="share"></div><p id="say" hidden></p>
+<ul class="rev" id="rev"></ul></div></section>
+
+<section id="sugg" hidden><div class="sheet"><h2>Suggérer une citation</h2>
+<p>Vous connaissez une phrase surprenante d'un candidat ? Envoyez-la. Elle sera vérifiée avant d'entrer dans le jeu.</p>
+<form id="form"><label>La phrase exacte<textarea id="s-phrase" required maxlength="600"></textarea></label>
+<div class="two"><label>Qui l'a dite<input id="s-auteur" required maxlength="100"></label><label>Quand <small>(même approximatif)</small><input id="s-date" maxlength="60"></label></div>
+<label>Lien vers la source <small>(article, vidéo, discours)</small><input id="s-lien" type="url" required maxlength="500" placeholder="https://"></label>
+<label>Votre prénom <small>(facultatif)</small><input id="s-nom" autocomplete="given-name" maxlength="60"></label>
+<input class="miel" id="s-miel" type="checkbox" tabindex="-1" aria-hidden="true">
+<div class="row"><button class="go" id="s-ok">Envoyer</button><button class="alt" type="button" id="s-back">Retour</button></div></form>
+<p id="s-etat" role="status"></p></div></section>
+</main>
+<script src="citations.js"></script>
+<script>{
+const $=i=>document.getElementById(i),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let S={view:'home',ids:[],i:0,ans:[],ord:[]};
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const Q=()=>CITATIONS.find(c=>c.id===S.ids[S.i]);
+const good=()=>S.ids.filter((id,i)=>S.ans[i]===CITATIONS.find(c=>c.id===id).qui).length;
+function pick(all){
+  if(all)return mix(CITATIONS).map(c=>c.id);
+  let seen=[];try{seen=JSON.parse(store.get('qadq-vues'))||[]}catch{}
+  // un seul extrait par candidat dans une partie, les phrases jamais vues d'abord
+  const by={};mix(CITATIONS).sort((a,b)=>seen.includes(a.id)-seen.includes(b.id)).forEach(c=>by[c.qui]??=c);
+  const out=mix(Object.values(by)).sort((a,b)=>seen.includes(a.id)-seen.includes(b.id)).slice(0,10).map(c=>c.id);
+  const s=[...seen,...out];store.set('qadq-vues',JSON.stringify(s.length>=CITATIONS.length?out:[...new Set(s)]));
+  return mix(out)}
+function start(all){S={view:'game',ids:pick(all),i:0,ans:[],ord:[],all};deal();draw();scrollTo(0,0)}
+function deal(){const c=Q();S.ord=mix([c.qui,...c.pieges])}
+function draw(){
+  for(const v of ['home','game','end','sugg'])$(v).hidden=S.view!==v;
+  if(S.view==='home'){const b=store.get('qadq-record');$('best').hidden=b==null;$('best').textContent=`Votre record : ${b} sur 10.`}
+  if(S.view==='game')game();if(S.view==='end')end()}
+function game(){
+  const c=Q(),a=S.ans[S.i],n=S.ids.length;
+  $('cnt').textContent=n>10?`Citation ${S.i+1} sur ${n}`:`${S.i+1} / ${n}`;
+  $('urn').hidden=n>10;
+  $('urn').replaceChildren(...S.ids.map((id,i)=>el('li',S.ans[i]?(S.ans[i]===CITATIONS.find(c=>c.id===id).qui?'y':'n'):i===S.i?'now':'')));
+  $('q').textContent=`« ${c.texte} »`;
+  $('opts').replaceChildren(...S.ord.map(k=>{const p=CANDIDATS[k],b=el('button','bul');b.append(el('span','name',p.nom),el('small','',p.parti));
+    b.disabled=!!a;if(a){b.classList.add(k===c.qui?'good':k===a?'bad':'dim');if(k===a)b.append(el('span','tag','Votre bulletin'))}
+    b.addEventListener('click',()=>{S.ans[S.i]=k;game();$('next').focus({preventScroll:true});$('rep').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});return b}));
+  $('rep').hidden=!a;if(!a)return;
+  const ok=a===c.qui;$('stamp').textContent=ok?'A voté !':'Raté';$('stamp').className=ok?'':'n';
+  $('who').textContent=CANDIDATS[c.qui].nom;$('ctx').textContent=c.contexte;$('note').textContent=c.note;
+  $('src').textContent=`${c.source}, ${c.date}`;$('src').href=c.url;
+  $('next').textContent=S.i+1<n?'Citation suivante':'Voir mon score'}
+function end(){
+  share();
+  const g=good(),n=S.ids.length,r=g/n;$('score').textContent=`${g} sur ${n}`;
+  $('msg').textContent=r===1?'Sans faute. Vous écoutez vraiment les discours.':r>=.7?'Belle oreille. Quelques phrases vous ont quand même échappé.':r>=.4?'Les étiquettes brouillent les pistes. Relisez les réponses, certaines sont étonnantes.':'Les candidats vous ont bien eu. C\'est tout l\'intérêt du jeu.';
+  $('rev').replaceChildren(...S.ids.map((id,i)=>{const c=CITATIONS.find(x=>x.id===id),l=el('li'),p=el('p'),ok=S.ans[i]===c.qui;p.append(el('strong','',CANDIDATS[c.qui].nom),ok?' (trouvé). ':` (vous aviez dit ${CANDIDATS[S.ans[i]].nom}). `);const u=el('a','',`${c.source}, ${c.date}`);u.href=c.url;p.append(u);l.append(el('p','',`« ${c.texte} »`),p);return l}))}
+$('tot').textContent=CITATIONS.length+' citations';
+$('start').onclick=()=>start(false);$('all').onclick=()=>start(true);$('again').onclick=()=>start(S.all);
+$('quit').onclick=()=>{S.view='home';draw()};
+$('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all)store.set('qadq-record',Math.max(good(),+store.get('qadq-record')||0))}$('say').hidden=true;draw();scrollTo(0,0)};
+// Partage du score : mêmes réseaux que partage.js, avec le score en plus et sans les réponses.
+const URL_JEU='https://antoninatger.github.io/jeux/qui-a-dit-quoi/';
+function share(){
+  const t=`J'ai reconnu ${good()} citations sur ${S.ids.length} à « Qui a dit quoi ? », le jeu des phrases de candidats à la présidentielle 2027. Et vous ?`,e=encodeURIComponent,tout=t+' '+URL_JEU;
+  const liens=[['WhatsApp','https://wa.me/?text='+e(tout)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(URL_JEU)],['X','https://x.com/intent/post?text='+e(t)+'&url='+e(URL_JEU)],['Bluesky','https://bsky.app/intent/compose?text='+e(tout)]].map(([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';return a});
+  const cp=el('button','','Copier');cp.onclick=async()=>{try{await navigator.clipboard.writeText(tout);cp.textContent='Copié'}catch{$('say').textContent=tout;$('say').hidden=false}};
+  const plus=navigator.share?[el('button','','Autres…')]:[];if(plus[0])plus[0].onclick=()=>navigator.share({title:'Qui a dit quoi ?',text:t,url:URL_JEU}).catch(()=>{});
+  $('share').replaceChildren(...liens,cp,...plus)}
+// Suggestions : envoyées par Web3Forms, comme les messages de Fakemètre. Rien n'entre dans le jeu tout seul.
+let avant='home';
+document.querySelectorAll('.sug').forEach(b=>b.onclick=()=>{avant=S.view;S.view='sugg';$('s-etat').textContent='';draw();scrollTo(0,0);$('s-phrase').focus()});
+$('s-back').onclick=()=>{S.view=avant;draw();scrollTo(0,0)};
+$('form').onsubmit=async ev=>{ev.preventDefault();if($('s-miel').checked)return;
+  const v=k=>$('s-'+k).value.trim(),b=$('s-ok'),st=$('s-etat');if(!v('phrase')||!v('auteur')){st.textContent='Il manque la phrase ou son auteur.';return}
+  b.disabled=true;b.textContent='Envoi…';st.textContent='';
+  try{const r=await fetch('https://api.web3forms.com/submit',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify({
+      access_key:'ef1fe549-c616-4a27-a6c2-97f06caa913d',from_name:'Qui a dit quoi ?',subject:'[Qui a dit quoi ?] Citation suggérée : '+v('auteur'),name:v('nom')||'Joueur anonyme',
+      message:`Phrase : « ${v('phrase')} »\nAuteur : ${v('auteur')}\nDate : ${v('date')||'non précisée'}\nSource : ${v('lien')}`})});
+    if(!(await r.json()).success)throw 0;$('form').reset();st.textContent='Merci, votre citation est bien partie. Vous pouvez en proposer une autre.'}
+  catch{st.textContent='L\'envoi n\'a pas marché. Vérifiez votre connexion et réessayez dans un instant.'}
+  b.disabled=false;b.textContent='Envoyer'};
+addEventListener('keydown',e=>{if(S.view==='game'&&!S.ans[S.i]&&/^[1-4]$/.test(e.key))$('opts').children[e.key-1].click()});
+draw();
+}</script></body></html>
