@@ -43,15 +43,24 @@ blockquote{margin:0;font-size:clamp(23px,5.2vw,36px);line-height:1.25;font-weigh
 .bul:not(:disabled):hover{transform:translateY(-4px)}
 .bul:disabled{cursor:default;color:var(--ink)}
 .bul small{display:block;font-size:14px;line-height:1.3;margin-top:4px}
-.sig{display:inline-block;min-width:44px;padding:3px 8px;margin-bottom:7px;border-radius:3px;background:var(--c);color:#fff;font:700 14px/1.3 "Instrument Sans",system-ui,sans-serif;box-shadow:0 0 0 2px #fff}
+.logo{display:flex;align-items:center;justify-content:center;height:52px;margin:0 auto 9px;padding:4px 8px;max-width:132px;background:#fff;border-radius:3px}.logo img{display:block;max-width:100%;max-height:44px;object-fit:contain}
+.logo b{padding:4px 10px;border-radius:3px;background:var(--c);color:#fff;font-size:15px}
 .name{display:block;font-size:clamp(19px,4.6vw,27px)}
-.bul.good{background:var(--violet);color:#fff}.bul.bad{background:#ffe3ee;outline:3px solid var(--no)}.bul.dim{opacity:.62}
+.bul.good{animation:ok .32s ease-out;background:var(--violet);color:#fff}.bul.bad{background:#ffe3ee;outline:3px solid var(--no)}.bul.dim{background:#ece6df;color:#5d5568;box-shadow:0 2px 0 #0002}.bul.dim .logo{background:none;mix-blend-mode:multiply;filter:grayscale(1);opacity:.55}
 .tag{display:block;font-weight:700;font-size:14px;margin-top:6px}
 #game #rep{margin-top:20px}#rep h2{font-size:clamp(26px,6vw,38px)}
 #rep p{margin:10px 0}.src{font-size:15px}
 #stamp{float:right;margin:0 0 8px 14px;border:4px solid var(--violet);color:var(--violet);padding:4px 12px;font:22px/1.2 Anton,Impact,sans-serif;transform:rotate(-7deg);animation:st .28s ease-out}
 #stamp.n{border-color:var(--no);color:var(--no)}
+@keyframes ok{40%{transform:translateY(-7px) rotate(-1.2deg)}}
 @keyframes st{from{transform:rotate(-7deg) scale(1.9);opacity:0}}
+.nom{display:flex;align-items:center;gap:12px}#wlogo{flex:none}.nom .logo{margin:0;flex:none;padding:0;max-width:92px;height:46px;justify-content:flex-start}
+#next{width:100%;margin-top:8px}@media(min-width:620px){#next{width:auto}}
+@media(max-width:619px){#rep{padding-bottom:88px}#next{position:fixed;left:16px;right:16px;bottom:max(12px,env(safe-area-inset-bottom));width:auto;box-shadow:0 0 0 6px var(--paper),0 8px 22px 6px #0005;z-index:2}}
+#partis{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:24px 0 0;padding:0}#partis .logo{width:58px;height:40px;margin:0;padding:2px}#partis img{max-height:34px}
+.home-go .go{flex:1 1 100%;font-size:21px;min-height:60px}.home-go .alt{flex:1 1 150px}
+#grille{display:flex;gap:6px;list-style:none;margin:14px 0 0;padding:0}#grille li{flex:1;max-width:44px;height:58px;border-radius:2px;border:2px solid var(--violet);background:var(--violet)}#grille .n{background:repeating-linear-gradient(45deg,#c9bfe0 0 2px,#0000 2px 7px);border-color:#a99cc7}
+.part{width:100%;margin-top:18px;font-size:20px;min-height:58px}
 #end h2{font-size:clamp(44px,11vw,84px)}
 .share{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.share>*{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;border-radius:4px}
 #sugg h2{font-size:clamp(34px,9vw,60px)}form{display:grid;gap:14px;margin-top:16px}label{font-weight:600}label small{font-weight:400;font-size:14px}
@@ -79,7 +88,7 @@ footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-
 <fieldset><legend>Jeu</legend><label class="niv"><input type="radio" name="jeu" value="" checked>Citations<small>Qui l'a dit ?</small></label><label class="niv"><input type="radio" name="jeu" value="m" id="mes">Mesures<small>Qui le propose ?</small></label></fieldset>
 <fieldset><legend>Niveau</legend><label class="niv"><input type="radio" name="niv" value="" checked>Normal<small>Quatre noms proposés</small></label><label class="niv"><input type="radio" name="niv" value="d" id="dur">Difficile<small>Vous écrivez le nom</small></label></fieldset>
 <p id="best" hidden></p>
-<div class="row"><button class="go" id="start"></button><button class="alt" id="all"></button><button class="alt sug">Suggérer une citation</button></div></div>
+<div class="row home-go"><button class="go" id="start"></button><button class="alt" id="all"></button><button class="alt sug">Suggérer une citation</button></div><ul id="partis" aria-hidden="true"></ul></div>
 <footer><p>Toutes les phrases et les mesures sont réelles. Les mesures sont résumées. Chaque réponse donne la date, le contexte et la source.</p><p>Candidats recensés au 28 décembre 2026. La liste officielle sera arrêtée par le Conseil constitutionnel.</p><p>Un jeu d'Antonin Atger. <a href="../index.html">Voir ses autres jeux</a></p></footer></section>
 
 <section id="game" hidden><div class="top"><ol id="urn"></ol><span id="cnt"></span><button id="quit">Quitter</button></div>
@@ -88,11 +97,11 @@ footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-
 <div class="row"><button class="go">Valider</button><button class="alt" type="button" id="passe">Je ne sais pas</button></div>
 <details><summary>Voir la liste des candidats</summary><ul id="liste"></ul></details></form></div>
 <div id="opts"></div>
-<div class="sheet" id="rep" hidden aria-live="polite"><div id="stamp"></div><h2 id="who"></h2><p id="ctx"></p><p id="note"></p><p id="aussi"></p><p class="src">Source : <a id="src"></a></p><button class="go" id="next"></button></div></section>
+<div class="sheet" id="rep" hidden aria-live="polite"><div id="stamp"></div><div class="nom"><span id="wlogo"></span><h2 id="who"></h2></div><p id="ctx"></p><p id="note"></p><p id="aussi"></p><p class="src">Source : <a id="src"></a></p><button class="go" id="next"></button></div></section>
 
-<section id="end" hidden><div class="sheet"><h2 id="score"></h2><p id="msg"></p>
-<div class="row"><button class="go" id="again">Rejouer</button><button class="alt sug">Suggérer une citation</button></div>
-<h3>Partager mon score</h3><div class="share" id="share"></div><p id="say" hidden></p>
+<section id="end" hidden><div class="sheet"><h2 id="score"></h2><ol id="grille" aria-hidden="true"></ol><p id="msg"></p>
+<button class="go part" id="partager">Partager mon résultat</button><div class="share" id="share"></div><p id="say" hidden></p>
+<div class="row"><button class="alt" id="again">Rejouer</button><button class="alt sug">Suggérer une citation</button><button class="alt" id="accueil">Changer de jeu ou de niveau</button></div>
 <ul class="rev" id="rev"></ul></div></section>
 
 <section id="sugg" hidden><div class="sheet"><h2>Suggérer une citation</h2>
@@ -112,6 +121,9 @@ const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k
 let S={view:'home',ids:[],i:0,ans:[],ord:[]};
 const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
 const par={};[...CITATIONS,...MESURES].forEach(c=>par[c.id]=c);
+// logo officiel du parti (logos/clé.png), un kimono pour Teddy Riner. Si l'image manque, le sigle prend sa place.
+function logo(k){const p=CANDIDATS[k],w=el('span','logo'),i=el('img');i.alt='';i.src='logos/'+k+(k==='riner'?'.svg':'.png');w.setAttribute('aria-hidden','true');
+  i.onerror=()=>{const t=el('b','',p.sigle||'');t.style.setProperty('--c',p.couleur||'#1d1033');i.replaceWith(t)};w.append(i);return w}
 const Q=()=>par[S.ids[S.i]];
 // une mesure peut être proposée par plusieurs candidats (aussi) : tous ces noms sont justes
 const juste=(id,k)=>par[id].qui===k||!!par[id].aussi?.includes(k);
@@ -142,7 +154,7 @@ function deal(){const c=Q();S.ord=mix([c.qui,...c.pieges]);$('nom').value=$('aid
 function draw(){
   for(const v of ['home','game','end','sugg'])$(v).hidden=S.view!==v;
   if(S.view==='home'){const mes=$('mes').checked,dur=$('dur').checked,b=store.get(cleRecord(mes,dur));
-    $('intro').textContent=mes?'Une mesure, un bulletin. Trouvez quel candidat à la présidentielle de 2027 la propose. Méfiez-vous de vos certitudes\u00a0: certaines idées de gauche viennent de la droite, et l\'inverse.':'Une phrase, un bulletin. Trouvez quel candidat à la présidentielle de 2027 l\'a prononcée. Méfiez-vous de vos certitudes\u00a0: la gauche parle parfois comme la droite, et l\'inverse.';
+    $('intro').textContent=mes?'Une mesure, un bulletin. Trouvez quel candidat à la présidentielle de 2027 la propose. Méfiez-vous de vos certitudes\u00a0!':'Une phrase, un bulletin. Trouvez quel candidat à la présidentielle de 2027 l\'a prononcée. Méfiez-vous de vos certitudes\u00a0!';
     $('start').textContent=`Jouer 10 ${mot(mes,2)}`;$('all').textContent=`Jouer les ${jeu(mes,dur).length} ${mot(mes,2)}`;$('best').hidden=b==null;$('best').textContent=`Votre record${dur?' au niveau difficile':''} : ${b} sur 10.`}
   if(S.view==='game')game();if(S.view==='end')end()}
 function game(){
@@ -154,20 +166,20 @@ function game(){
   // au niveau difficile, les bulletins n'apparaissent qu'après la réponse : celui du joueur et le bon
   const bulletins=!S.dur?S.ord:a?[...new Set([a,c.qui])].filter(k=>CANDIDATS[k]):[];
   $('ecrit').hidden=!S.dur||!!a;$('opts').hidden=!bulletins.length;$('opts').classList.toggle('seul',bulletins.length===1);
-  $('opts').replaceChildren(...bulletins.map(k=>{const p=CANDIDATS[k],b=el('button','bul');if(p.sigle){const g=el('span','sig',p.sigle);g.style.setProperty('--c',p.couleur);g.setAttribute('aria-hidden','true');b.append(g,el('br'))}
+  $('opts').replaceChildren(...bulletins.map(k=>{const p=CANDIDATS[k],b=el('button','bul');b.append(logo(k));
     b.append(el('span','name',p.nom),el('small','',p.parti));
     b.disabled=!!a;if(a){b.classList.add(juste(c.id,k)?'good':k===a?'bad':'dim');if(k===a)b.append(el('span','tag','Votre bulletin'))}
     b.addEventListener('click',()=>vote(k));return b}));
   $('rep').hidden=!a;if(!a)return;
   const ok=juste(c.id,a);$('stamp').textContent=ok?'A voté !':'Raté';$('stamp').className=ok?'':'n';
-  $('who').textContent=CANDIDATS[c.qui].nom;$('ctx').textContent=c.contexte;$('note').textContent=c.note;$('aussi').hidden=!c.aussi?.length;$('aussi').textContent=c.aussi?.length?`Réponses acceptées aussi : ${noms(c.aussi)}.`:'';
+  $('wlogo').replaceChildren(logo(c.qui));$('who').textContent=CANDIDATS[c.qui].nom;$('ctx').textContent=c.contexte;$('note').textContent=c.note;$('aussi').hidden=!c.aussi?.length;$('aussi').textContent=c.aussi?.length?`Réponses acceptées aussi : ${noms(c.aussi)}.`:'';
   $('src').textContent=`${c.source}, ${c.date}`;$('src').href=c.url;
   $('next').textContent=S.i+1<n?(S.mes?'Mesure suivante':'Citation suivante'):'Voir mon score'}
 function vote(k){S.ans[S.i]=k;game();$('next').focus({preventScroll:true});$('rep').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
 const viser=()=>{if(S.view==='game'&&S.dur&&matchMedia('(pointer:fine)').matches)$('nom').focus({preventScroll:true})};
 function end(){
   share();
-  const g=good(),n=S.ids.length,r=g/n;$('score').textContent=`${g} sur ${n}`;
+  const g=good(),n=S.ids.length,r=g/n;$('score').textContent=`${g} sur ${n}`;$('grille').hidden=n>10;$('grille').replaceChildren(...S.ids.map((id,i)=>el('li',juste(id,S.ans[i])?'':'n')));
   $('msg').textContent=r===1?(S.mes?'Sans faute. Vous avez vraiment lu les programmes.':'Sans faute. Vous écoutez vraiment les discours.'):r>=.7?'Bien joué. Quelques réponses vous ont quand même échappé.':r>=.4?'Les étiquettes brouillent les pistes. Relisez les réponses, certaines sont étonnantes.':'Les candidats vous ont bien eu. C\'est tout l\'intérêt du jeu.';
   $('rev').replaceChildren(...S.ids.map((id,i)=>{const c=par[id],l=el('li'),p=el('p'),ok=juste(id,S.ans[i]);p.append(el('strong','',CANDIDATS[c.qui].nom),ok?' (trouvé). ':S.ans[i]==='?'?' (vous n\'avez pas répondu). ':` (vous aviez dit ${CANDIDATS[S.ans[i]].nom}). `);const u=el('a','',`${c.source}, ${c.date}`);u.href=c.url;p.append(u);l.append(el('p','',S.mes?c.texte:`« ${c.texte} »`),p);return l}))}
 $('start').onclick=()=>{start(false);viser()};$('all').onclick=()=>{start(true);viser()};$('again').onclick=()=>{start(S.all,S.dur,S.mes);viser()};
@@ -180,16 +192,18 @@ $('ecrit').onsubmit=e=>{e.preventDefault();const t=$('nom').value.trim(),r=t?rec
   if(r.length===1)return vote(r[0]);
   $('aide').textContent=!t?'Écrivez un nom, ou choisissez « Je ne sais pas ».':r.length?`Précisez : ${r.map(k=>CANDIDATS[k].nom).join(' ou ')} ?`:'Ce nom n\'est pas reconnu, votre réponse n\'est pas comptée. Vérifiez l\'orthographe ou ouvrez la liste.';$('nom').focus()};
 $('nom').oninput=()=>$('aide').textContent='';$('passe').onclick=()=>vote('?');
-$('quit').onclick=()=>{S.view='home';draw()};
+$('quit').onclick=$('accueil').onclick=()=>{S.view='home';draw();scrollTo(0,0)};
+$('partis').replaceChildren(...Object.keys(CANDIDATS).map(k=>{const l=el('li');l.append(logo(k));return l}));
 $('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all){const k=cleRecord(S.mes,S.dur);store.set(k,Math.max(good(),+store.get(k)||0))}}$('say').hidden=true;draw();scrollTo(0,0);viser()};
 // Partage du score : mêmes réseaux que partage.js, avec le score en plus et sans les réponses.
 const URL_JEU='https://antoninatger.com/jeux/qui-a-dit-quoi/';
 function share(){
-  const t=`J'ai reconnu ${good()} ${mot(S.mes,2)} sur ${S.ids.length} ${S.dur?'au niveau difficile de':'à'} « Qui a dit quoi ? », le jeu des phrases et des mesures de candidats à la présidentielle 2027. Et vous ?`,e=encodeURIComponent,tout=t+' '+URL_JEU;
+  const n=S.ids.length,cases=n>10?'':S.ids.map((id,i)=>juste(id,S.ans[i])?'🟪':'⬜').join('')+'\n';
+  const t=`« Qui a dit quoi ? » : ${good()} ${mot(S.mes,good())} sur ${n}${S.dur?', niveau difficile':''}\n${cases}Et vous, arrivez-vous à deviner quel candidat ${S.mes?'propose':'a dit'} quoi ?`,e=encodeURIComponent,tout=t+'\n'+URL_JEU;
   const liens=[['WhatsApp','https://wa.me/?text='+e(tout)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(URL_JEU)],['X','https://x.com/intent/post?text='+e(t)+'&url='+e(URL_JEU)],['Bluesky','https://bsky.app/intent/compose?text='+e(tout)]].map(([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';return a});
   const cp=el('button','','Copier');cp.onclick=async()=>{try{await navigator.clipboard.writeText(tout);cp.textContent='Copié'}catch{$('say').textContent=tout;$('say').hidden=false}};
-  const plus=navigator.share?[el('button','','Autres…')]:[];if(plus[0])plus[0].onclick=()=>navigator.share({title:'Qui a dit quoi ?',text:t,url:URL_JEU}).catch(()=>{});
-  $('share').replaceChildren(...liens,cp,...plus)}
+  $('partager').hidden=!navigator.share;$('partager').onclick=()=>navigator.share({text:tout}).catch(()=>{});
+  $('share').replaceChildren(...liens,cp)}
 // Suggestions : envoyées par Web3Forms, comme les messages de Fakemètre. Rien n'entre dans le jeu tout seul.
 let avant='home';
 document.querySelectorAll('.sug').forEach(b=>b.onclick=()=>{avant=S.view;S.view='sugg';$('s-etat').textContent='';draw();scrollTo(0,0);$('s-phrase').focus()});
