@@ -58,6 +58,13 @@ input,textarea{display:block;width:100%;margin-top:5px;font:16px/1.4 inherit;fon
 input:focus,textarea:focus{outline:3px solid var(--violet);outline-offset:1px}textarea{min-height:96px;resize:vertical}.miel{display:none}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:520px){.two{grid-template-columns:1fr}}
 footer a{color:#ffb27a}
+fieldset{border:0;margin:22px 0 0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:34em}legend{font-weight:700;padding:0;margin-bottom:8px}
+.niv{display:block;position:relative;padding:12px 14px;border:2px solid #8d879b;border-radius:4px;cursor:pointer;font-weight:700}.niv small{display:block;line-height:1.35}
+.niv input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.niv:has(:checked){border-color:var(--violet);background:var(--violet);color:#fff}.niv:has(:focus-visible){outline:3px solid var(--violet);outline-offset:3px}
+#ecrit{margin-top:20px;gap:12px}#ecrit .row{margin-top:0}#ecrit input{font-size:20px}#aide{margin:0;font-weight:600;color:var(--no)}#aide:empty{display:none}
+#ecrit summary{cursor:pointer;font-weight:600;color:var(--violet);padding:10px 0}#liste{columns:2;margin:0;padding-left:20px;font-size:15px}@media(max-width:360px){#liste{columns:1}}
+#opts.seul{grid-template-columns:minmax(0,1fr)}
 .rev{list-style:none;padding:0;margin:22px 0 0}.rev li{padding:14px 0;border-top:2px solid var(--soft)}
 .rev p{margin:3px 0}
 #say{user-select:all;background:var(--soft);padding:12px;margin-top:14px;white-space:pre-line}
@@ -67,13 +74,17 @@ footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-
 </style></head><body><div class="rod"></div><main>
 
 <section id="home"><div class="sheet"><h1>Qui a dit quoi ?</h1>
-<p>Une phrase, quatre bulletins. Trouvez quel candidat à la présidentielle de 2027 l'a prononcée. Méfiez-vous de vos certitudes : la gauche parle parfois comme la droite, et l'inverse.</p>
+<p>Une phrase, un bulletin. Trouvez quel candidat à la présidentielle de 2027 l'a prononcée. Méfiez-vous de vos certitudes : la gauche parle parfois comme la droite, et l'inverse.</p>
+<fieldset><legend>Niveau</legend><label class="niv"><input type="radio" name="niv" value="" checked>Normal<small>Quatre noms proposés</small></label><label class="niv"><input type="radio" name="niv" value="d" id="dur">Difficile<small>Vous écrivez le nom</small></label></fieldset>
 <p id="best" hidden></p>
 <div class="row"><button class="go" id="start">Jouer 10 citations</button><button class="alt" id="all">Jouer les <span id="tot"></span></button><button class="alt sug">Suggérer une citation</button></div></div>
 <footer><p>Toutes les phrases sont réelles. Chaque réponse donne la date, le contexte et la source.</p><p>Candidats recensés au 28 décembre 2026. La liste officielle sera arrêtée par le Conseil constitutionnel.</p><p>Un jeu d'Antonin Atger. <a href="../index.html">Voir ses autres jeux</a></p></footer></section>
 
 <section id="game" hidden><div class="top"><ol id="urn"></ol><span id="cnt"></span><button id="quit">Quitter</button></div>
-<div class="sheet"><blockquote id="q"></blockquote><p class="ask">Qui l'a dit ?</p></div>
+<div class="sheet"><blockquote id="q"></blockquote><p class="ask">Qui l'a dit ?</p>
+<form id="ecrit" hidden><label>Nom du candidat<input id="nom" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="60" aria-describedby="aide"></label><p id="aide" role="status"></p>
+<div class="row"><button class="go">Valider</button><button class="alt" type="button" id="passe">Je ne sais pas</button></div>
+<details><summary>Voir la liste des candidats</summary><ul id="liste"></ul></details></form></div>
 <div id="opts"></div>
 <div class="sheet" id="rep" hidden aria-live="polite"><div id="stamp"></div><h2 id="who"></h2><p id="ctx"></p><p id="note"></p><p class="src">Source : <a id="src"></a></p><button class="go" id="next"></button></div></section>
 
@@ -108,11 +119,20 @@ function pick(all){
   const out=mix(Object.values(by)).sort((a,b)=>seen.includes(a.id)-seen.includes(b.id)).slice(0,10).map(c=>c.id);
   const s=[...seen,...out];store.set('qadq-vues',JSON.stringify(s.length>=CITATIONS.length?out:[...new Set(s)]));
   return mix(out)}
-function start(all){S={view:'game',ids:pick(all),i:0,ans:[],ord:[],all};deal();draw();scrollTo(0,0)}
-function deal(){const c=Q();S.ord=mix([c.qui,...c.pieges])}
+// Niveau difficile : on accepte le nom seul, le prénom et le nom dans les deux ordres, les initiales courantes et les petites fautes.
+const plat=t=>t.normalize('NFD').toLowerCase().replace(/[^a-z]/g,'');
+const SIGLES={jlm:'melenchon',ddv:'villepin',nda:'nda',mlp:'lepen'};
+const FORMES=Object.entries(CANDIDATS).map(([k,{nom}])=>{const [pre,...n]=nom.split(' '),f=plat(n.join(' ')),q=plat(pre);return [k,[f,f.replace(/^de/,''),q+f,f+q]]});
+function ecart(a,b){let l=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const m=[i];for(let j=1;j<=b.length;j++)m[j]=Math.min(l[j]+1,m[j-1]+1,l[j-1]+(a[i-1]!==b[j-1]));l=m}return l[b.length]}
+// renvoie les candidats les plus proches du nom écrit : aucun, un seul, ou plusieurs si on ne peut pas trancher
+function reconnaitre(t){const x=plat(t);if(SIGLES[x])return [SIGLES[x]];let min=9,out=[];
+  for(const [k,fs] of FORMES){const d=Math.min(...fs.map(f=>{const e=ecart(x,f);return e<=Math.min(3,f.length/3|0)?e:9}));if(d<min){min=d;out=[k]}else if(d===min&&d<9)out.push(k)}return out}
+const cleRecord=()=>$('dur').checked?'qadq-record-difficile':'qadq-record';
+function start(all,dur=$('dur').checked){S={view:'game',ids:pick(all),i:0,ans:[],ord:[],all,dur};deal();draw();scrollTo(0,0)}
+function deal(){const c=Q();S.ord=mix([c.qui,...c.pieges]);$('nom').value=$('aide').textContent=''}
 function draw(){
   for(const v of ['home','game','end','sugg'])$(v).hidden=S.view!==v;
-  if(S.view==='home'){const b=store.get('qadq-record');$('best').hidden=b==null;$('best').textContent=`Votre record : ${b} sur 10.`}
+  if(S.view==='home'){const b=store.get(cleRecord());$('best').hidden=b==null;$('best').textContent=`Votre record${$('dur').checked?' au niveau difficile':''} : ${b} sur 10.`}
   if(S.view==='game')game();if(S.view==='end')end()}
 function game(){
   const c=Q(),a=S.ans[S.i],n=S.ids.length;
@@ -120,27 +140,39 @@ function game(){
   $('urn').hidden=n>10;
   $('urn').replaceChildren(...S.ids.map((id,i)=>el('li',S.ans[i]?(S.ans[i]===CITATIONS.find(c=>c.id===id).qui?'y':'n'):i===S.i?'now':'')));
   $('q').textContent=`« ${c.texte} »`;
-  $('opts').replaceChildren(...S.ord.map(k=>{const p=CANDIDATS[k],b=el('button','bul');b.append(el('span','name',p.nom),el('small','',p.parti));
+  // au niveau difficile, les bulletins n'apparaissent qu'après la réponse : celui du joueur et le bon
+  const noms=!S.dur?S.ord:a?[...new Set([a,c.qui])].filter(k=>CANDIDATS[k]):[];
+  $('ecrit').hidden=!S.dur||!!a;$('opts').hidden=!noms.length;$('opts').classList.toggle('seul',noms.length===1);
+  $('opts').replaceChildren(...noms.map(k=>{const p=CANDIDATS[k],b=el('button','bul');b.append(el('span','name',p.nom),el('small','',p.parti));
     b.disabled=!!a;if(a){b.classList.add(k===c.qui?'good':k===a?'bad':'dim');if(k===a)b.append(el('span','tag','Votre bulletin'))}
-    b.addEventListener('click',()=>{S.ans[S.i]=k;game();$('next').focus({preventScroll:true});$('rep').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});return b}));
+    b.addEventListener('click',()=>vote(k));return b}));
   $('rep').hidden=!a;if(!a)return;
   const ok=a===c.qui;$('stamp').textContent=ok?'A voté !':'Raté';$('stamp').className=ok?'':'n';
   $('who').textContent=CANDIDATS[c.qui].nom;$('ctx').textContent=c.contexte;$('note').textContent=c.note;
   $('src').textContent=`${c.source}, ${c.date}`;$('src').href=c.url;
   $('next').textContent=S.i+1<n?'Citation suivante':'Voir mon score'}
+function vote(k){S.ans[S.i]=k;game();$('next').focus({preventScroll:true});$('rep').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}
+const viser=()=>{if(S.view==='game'&&S.dur&&matchMedia('(pointer:fine)').matches)$('nom').focus({preventScroll:true})};
 function end(){
   share();
   const g=good(),n=S.ids.length,r=g/n;$('score').textContent=`${g} sur ${n}`;
   $('msg').textContent=r===1?'Sans faute. Vous écoutez vraiment les discours.':r>=.7?'Belle oreille. Quelques phrases vous ont quand même échappé.':r>=.4?'Les étiquettes brouillent les pistes. Relisez les réponses, certaines sont étonnantes.':'Les candidats vous ont bien eu. C\'est tout l\'intérêt du jeu.';
-  $('rev').replaceChildren(...S.ids.map((id,i)=>{const c=CITATIONS.find(x=>x.id===id),l=el('li'),p=el('p'),ok=S.ans[i]===c.qui;p.append(el('strong','',CANDIDATS[c.qui].nom),ok?' (trouvé). ':` (vous aviez dit ${CANDIDATS[S.ans[i]].nom}). `);const u=el('a','',`${c.source}, ${c.date}`);u.href=c.url;p.append(u);l.append(el('p','',`« ${c.texte} »`),p);return l}))}
+  $('rev').replaceChildren(...S.ids.map((id,i)=>{const c=CITATIONS.find(x=>x.id===id),l=el('li'),p=el('p'),ok=S.ans[i]===c.qui;p.append(el('strong','',CANDIDATS[c.qui].nom),ok?' (trouvé). ':S.ans[i]==='?'?' (vous n\'avez pas répondu). ':` (vous aviez dit ${CANDIDATS[S.ans[i]].nom}). `);const u=el('a','',`${c.source}, ${c.date}`);u.href=c.url;p.append(u);l.append(el('p','',`« ${c.texte} »`),p);return l}))}
 $('tot').textContent=CITATIONS.length+' citations';
-$('start').onclick=()=>start(false);$('all').onclick=()=>start(true);$('again').onclick=()=>start(S.all);
+$('start').onclick=()=>{start(false);viser()};$('all').onclick=()=>{start(true);viser()};$('again').onclick=()=>{start(S.all,S.dur);viser()};
+$('liste').replaceChildren(...Object.values(CANDIDATS).map(p=>el('li','',p.nom)));
+$('dur').checked=store.get('qadq-niveau')==='d';
+document.querySelectorAll('[name=niv]').forEach(n=>n.onchange=()=>{store.set('qadq-niveau',n.value);draw()});
+$('ecrit').onsubmit=e=>{e.preventDefault();const t=$('nom').value.trim(),r=t?reconnaitre(t):[];
+  if(r.length===1)return vote(r[0]);
+  $('aide').textContent=!t?'Écrivez un nom, ou choisissez « Je ne sais pas ».':r.length?`Précisez : ${r.map(k=>CANDIDATS[k].nom).join(' ou ')} ?`:'Ce nom n\'est pas reconnu, votre réponse n\'est pas comptée. Vérifiez l\'orthographe ou ouvrez la liste.';$('nom').focus()};
+$('nom').oninput=()=>$('aide').textContent='';$('passe').onclick=()=>vote('?');
 $('quit').onclick=()=>{S.view='home';draw()};
-$('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all)store.set('qadq-record',Math.max(good(),+store.get('qadq-record')||0))}$('say').hidden=true;draw();scrollTo(0,0)};
+$('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all){const k=S.dur?'qadq-record-difficile':'qadq-record';store.set(k,Math.max(good(),+store.get(k)||0))}}$('say').hidden=true;draw();scrollTo(0,0);viser()};
 // Partage du score : mêmes réseaux que partage.js, avec le score en plus et sans les réponses.
 const URL_JEU='https://antoninatger.github.io/jeux/qui-a-dit-quoi/';
 function share(){
-  const t=`J'ai reconnu ${good()} citations sur ${S.ids.length} à « Qui a dit quoi ? », le jeu des phrases de candidats à la présidentielle 2027. Et vous ?`,e=encodeURIComponent,tout=t+' '+URL_JEU;
+  const t=`J'ai reconnu ${good()} citations sur ${S.ids.length} ${S.dur?'au niveau difficile de':'à'} « Qui a dit quoi ? », le jeu des phrases de candidats à la présidentielle 2027. Et vous ?`,e=encodeURIComponent,tout=t+' '+URL_JEU;
   const liens=[['WhatsApp','https://wa.me/?text='+e(tout)],['Facebook','https://www.facebook.com/sharer/sharer.php?u='+e(URL_JEU)],['X','https://x.com/intent/post?text='+e(t)+'&url='+e(URL_JEU)],['Bluesky','https://bsky.app/intent/compose?text='+e(tout)]].map(([n,u])=>{const a=el('a','',n);a.href=u;a.target='_blank';a.rel='noopener';return a});
   const cp=el('button','','Copier');cp.onclick=async()=>{try{await navigator.clipboard.writeText(tout);cp.textContent='Copié'}catch{$('say').textContent=tout;$('say').hidden=false}};
   const plus=navigator.share?[el('button','','Autres…')]:[];if(plus[0])plus[0].onclick=()=>navigator.share({title:'Qui a dit quoi ?',text:t,url:URL_JEU}).catch(()=>{});
@@ -158,6 +190,6 @@ $('form').onsubmit=async ev=>{ev.preventDefault();if($('s-miel').checked)return;
     if(!(await r.json()).success)throw 0;$('form').reset();st.textContent='Merci, votre citation est bien partie. Vous pouvez en proposer une autre.'}
   catch{st.textContent='L\'envoi n\'a pas marché. Vérifiez votre connexion et réessayez dans un instant.'}
   b.disabled=false;b.textContent='Envoyer'};
-addEventListener('keydown',e=>{if(S.view==='game'&&!S.ans[S.i]&&/^[1-4]$/.test(e.key))$('opts').children[e.key-1].click()});
+addEventListener('keydown',e=>{if(S.view==='game'&&!S.dur&&!S.ans[S.i]&&/^[1-4]$/.test(e.key))$('opts').children[e.key-1].click()});
 draw();
 }</script></body></html>
