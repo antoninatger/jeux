@@ -24,7 +24,16 @@ a{color:var(--violet);font-weight:600}
 [hidden]{display:none!important}
 .rod{height:14px;background:linear-gradient(#f5f3f7,#8d879b);box-shadow:0 3px 0 #0003}
 .sheet{background:var(--paper);box-shadow:0 10px 0 #0002,0 2px 14px #0003;padding:clamp(20px,5vw,44px);margin-top:22px}
-#home h1{font-size:clamp(50px,13vw,104px)}
+#home h1{font-size:clamp(42px,13vw,104px)}
+/* les 18 candidats en pixels : deux rangs qui se balancent en alternance, et des bulles à tour de rôle */
+#candidats{position:relative;aspect-ratio:176/46;margin:46px 0 0;border-bottom:4px solid #1d1033;clip-path:inset(-60px -20px 0)}
+#candidats i{position:absolute;width:13.636%;aspect-ratio:24/47;background:url(personnages.png) 0 0/1800% 100%;image-rendering:pixelated;animation:balance 1.3s steps(1) infinite}
+#candidats i.pair{animation-delay:-.65s}#candidats i.parle{animation:saut .5s steps(6) 2}
+#candidats b{position:absolute;z-index:2;transform:translate(-50%,-100%);padding:3px 9px 4px;background:#fff;border:3px solid #1d1033;color:#1d1033;font-size:14px;line-height:1.2;white-space:nowrap;animation:bulle .18s steps(3)}
+#candidats b::after{content:"";position:absolute;left:calc(50% - 4px);top:100%;width:8px;height:8px;background:linear-gradient(#fff,#fff) 50% 0/3px 5px no-repeat,#1d1033}
+@keyframes balance{0%{transform:none}50%{transform:translateY(-2.1%)}}
+@keyframes saut{50%{transform:translateY(-9%)}}
+@keyframes bulle{from{transform:translate(-50%,-70%) scale(.5)}}
 #home .sheet p{font-size:18px;max-width:34em;margin:14px 0}
 .go{background:var(--violet);color:#fff;font-weight:700;font-size:18px;padding:12px 26px}
 .alt{background:var(--soft);font-weight:600;padding:12px 20px}
@@ -84,7 +93,7 @@ footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="rod"></div><main>
 
-<section id="home"><div class="sheet"><h1>Qui a dit quoi ?</h1>
+<section id="home"><div class="sheet"><h1>Qui a dit quoi ?</h1><div id="candidats" role="img" aria-label="Les 18 candidats du jeu, dessinés en pixels"></div>
 <p id="intro"></p>
 <fieldset><legend>Jeu</legend><label class="niv"><input type="radio" name="jeu" value="" checked>Citations<small>Qui l'a dit ?</small></label><label class="niv"><input type="radio" name="jeu" value="m" id="mes">Mesures<small>Qui le propose ?</small></label></fieldset>
 <fieldset><legend>Niveau</legend><label class="niv"><input type="radio" name="niv" value="" checked>Normal<small>Quatre noms proposés</small></label><label class="niv"><input type="radio" name="niv" value="d" id="dur">Difficile<small>Vous écrivez le nom</small></label></fieldset>
@@ -194,6 +203,14 @@ $('ecrit').onsubmit=e=>{e.preventDefault();const t=$('nom').value.trim(),r=t?rec
   $('aide').textContent=!t?'Écrivez un nom, ou choisissez « Je ne sais pas ».':r.length?`Précisez : ${r.map(k=>CANDIDATS[k].nom).join(' ou ')} ?`:'Ce nom n\'est pas reconnu, votre réponse n\'est pas comptée. Vérifiez l\'orthographe ou ouvrez la liste.';$('nom').focus()};
 $('nom').oninput=()=>$('aide').textContent='';$('passe').onclick=()=>vote('?');
 $('quit').onclick=$('accueil').onclick=()=>{S.view='home';draw();scrollTo(0,0)};
+// personnages.png : une case par candidat, dans l'ordre alphabétique des noms. Les bulles ne citent personne.
+{const T=$('candidats'),N=18,BULLES=['Moi ?','Pas moi !','« … »','Qui ça ?','?','!','…'];let avant=-1,tour=0;
+  const P=Array.from({length:N},(_,n)=>{const e=el('i',n%2?'pair':'');e.style.left=n%9*19/176*100+'%';e.style.top=n<9?'0':24/46*100+'%';e.style.backgroundPositionX=n/(N-1)*100+'%';T.append(e);return e});
+  const parler=()=>{if(S.view!=='home'||document.hidden)return;
+    T.querySelector('b')?.remove();P[avant]?.classList.remove('parle');
+    let n;do n=Math.random()*N|0;while(n===avant);avant=n;P[n].classList.add('parle');
+    const b=el('b','',BULLES[tour++%BULLES.length]);b.style.left=Math.min(88,Math.max(12,(n%9*19+12)/176*100))+'%';b.style.top=n<9?'-6px':'46%';T.append(b)};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(parler,700);setInterval(parler,1900)}}
 $('partis').replaceChildren(...Object.keys(CANDIDATS).map(k=>{const l=el('li');l.append(logo(k));return l}));
 $('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all){const k=cleRecord(S.mes,S.dur);store.set(k,Math.max(good(),+store.get(k)||0))}}$('say').hidden=true;draw();scrollTo(0,0);viser()};
 // Partage du score : mêmes réseaux que partage.js, avec le score en plus et sans les réponses.
