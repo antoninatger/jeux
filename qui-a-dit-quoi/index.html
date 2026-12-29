@@ -29,8 +29,8 @@ a{color:var(--violet);font-weight:600}
 #candidats{position:relative;aspect-ratio:176/46;margin:46px 0 0;border-bottom:4px solid #1d1033;clip-path:inset(-60px -20px 0)}
 #candidats i{position:absolute;width:13.636%;aspect-ratio:24/47;background:url(personnages.png) 0 0/1800% 100%;image-rendering:pixelated;animation:balance 1.3s steps(1) infinite}
 #candidats i.pair{animation-delay:-.65s}#candidats i.parle{animation:saut .5s steps(6) 2}
-#candidats b{position:absolute;z-index:2;transform:translate(-50%,-100%);padding:3px 9px 4px;background:#fff;border:3px solid #1d1033;color:#1d1033;font-size:14px;line-height:1.2;white-space:nowrap;animation:bulle .18s steps(3)}
-#candidats b::after{content:"";position:absolute;left:calc(50% - 4px);top:100%;width:8px;height:8px;background:linear-gradient(#fff,#fff) 50% 0/3px 5px no-repeat,#1d1033}
+#candidats b{position:absolute;z-index:2;transform:translate(-50%,-100%);padding:3px 9px 4px;background:#fff;border:3px solid #1d1033;color:#1d1033;font-size:clamp(14px,1.4vw,18px);line-height:1.2;white-space:nowrap;animation:bulle .18s steps(3)}
+#candidats b::after{content:"";position:absolute;left:calc(50% - 4px + var(--q,0px));top:100%;width:8px;height:8px;background:linear-gradient(#fff,#fff) 50% 0/3px 5px no-repeat,#1d1033}
 @keyframes balance{0%{transform:none}50%{transform:translateY(-2.1%)}}
 @keyframes saut{50%{transform:translateY(-9%)}}
 @keyframes bulle{from{transform:translate(-50%,-70%) scale(.5)}}
@@ -203,14 +203,16 @@ $('ecrit').onsubmit=e=>{e.preventDefault();const t=$('nom').value.trim(),r=t?rec
   $('aide').textContent=!t?'Écrivez un nom, ou choisissez « Je ne sais pas ».':r.length?`Précisez : ${r.map(k=>CANDIDATS[k].nom).join(' ou ')} ?`:'Ce nom n\'est pas reconnu, votre réponse n\'est pas comptée. Vérifiez l\'orthographe ou ouvrez la liste.';$('nom').focus()};
 $('nom').oninput=()=>$('aide').textContent='';$('passe').onclick=()=>vote('?');
 $('quit').onclick=$('accueil').onclick=()=>{S.view='home';draw();scrollTo(0,0)};
-// personnages.png : une case par candidat, dans l'ordre alphabétique des noms. Les bulles ne citent personne.
-{const T=$('candidats'),N=18,BULLES=['Moi ?','Pas moi !','« … »','Qui ça ?','?','!','…'];let avant=-1,tour=0;
+// personnages.png : une case par candidat, dans l'ordre alphabétique des noms. L'un lance la phrase, les autres répondent à tour de rôle, tirés au sort.
+{const T=$('candidats'),N=18,BULLES=['La République, c\'est…','moi !','MOI !','Moi','moi !','MOI !','Moi'];let avant=-1,tour=0;
   const P=Array.from({length:N},(_,n)=>{const e=el('i',n%2?'pair':'');e.style.left=n%9*19/176*100+'%';e.style.top=n<9?'0':24/46*100+'%';e.style.backgroundPositionX=n/(N-1)*100+'%';T.append(e);return e});
-  const parler=()=>{if(S.view!=='home'||document.hidden)return;
+  const parler=()=>{setTimeout(parler,tour%BULLES.length?1200:2100);if(S.view!=='home'||document.hidden)return;
     T.querySelector('b')?.remove();P[avant]?.classList.remove('parle');
-    let n;do n=Math.random()*N|0;while(n===avant);avant=n;P[n].classList.add('parle');
-    const b=el('b','',BULLES[tour++%BULLES.length]);b.style.left=Math.min(88,Math.max(12,(n%9*19+12)/176*100))+'%';b.style.top=n<9?'-6px':'46%';T.append(b)};
-  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(parler,700);setInterval(parler,1900)}}
+    let n;do n=Math.random()*(tour%BULLES.length?N:9)|0;while(n===avant); // la longue bulle part du rang du fond, elle ne cache personne
+    avant=n;P[n].classList.add('parle');
+    const b=el('b','',BULLES[tour++%BULLES.length]);b.style.top=n<9?'-6px':'46%';T.append(b);
+    const x=(n%9*19+12)/176*T.clientWidth,m=b.offsetWidth/2,g=Math.min(T.clientWidth-m,Math.max(m,x));b.style.left=g+'px';b.style.setProperty('--q',Math.max(10-m,Math.min(m-10,x-g))+'px')};
+  if(!matchMedia('(prefers-reduced-motion:reduce)').matches){setTimeout(parler,700)}}
 $('partis').replaceChildren(...Object.keys(CANDIDATS).map(k=>{const l=el('li');l.append(logo(k));return l}));
 $('next').onclick=()=>{if(S.i+1<S.ids.length){S.i++;deal()}else{S.view='end';if(!S.all){const k=cleRecord(S.mes,S.dur);store.set(k,Math.max(good(),+store.get(k)||0))}}$('say').hidden=true;draw();scrollTo(0,0);viser()};
 // Partage du score : mêmes réseaux que partage.js, avec le score en plus et sans les réponses.
