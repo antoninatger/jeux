@@ -95,6 +95,24 @@ fieldset{border:0;margin:22px 0 0;padding:0;display:grid;grid-template-columns:r
 #say{user-select:all;background:var(--soft);padding:12px;margin-top:14px;white-space:pre-line}
 footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-top:28px}footer p{margin:0 0 8px}footer p:last-child{margin:0}
 @media(max-width:430px){#urn{gap:3px}#urn li{width:11px;height:17px}.sheet{padding:20px 18px}}
+/* écran du duel : un personnage à gauche, un à droite, la phrase apparaît entre les deux */
+#game.duel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;align-items:end}#game.duel>*{grid-column:1/-1}#game.duel #opts:not([hidden]){display:contents}
+#game.duel .phrase{position:relative;margin-top:20px;padding:20px 18px;border:4px solid var(--ink);box-shadow:none;text-align:center;min-height:178px;display:flex;flex-direction:column;justify-content:center}
+#game.duel blockquote{font-size:clamp(20px,5.4vw,30px)}#game.duel .ask{margin-top:12px}
+.phrase.vient{animation:vient .34s steps(5)}@keyframes vient{from{transform:scale(.2);opacity:0}}
+#game.duel .phrase::before,#game.duel .phrase::after{content:"";position:absolute;top:100%;left:calc(25% - 17px);width:28px;height:18px;background:var(--ink);clip-path:polygon(0 0,100% 0,100% 34%,80% 34%,80% 67%,60% 67%,60% 100%,40% 100%,40% 67%,20% 67%,20% 34%,0 34%)}
+#game.duel .phrase::after{left:auto;right:calc(25% - 17px)}
+.perso{position:relative;display:flex;flex-direction:column;align-items:center;align-self:stretch;padding:38px 0 0;background:none;box-shadow:none}
+.corps{width:min(100%,148px);aspect-ratio:24/29;background:url(personnages.png) 0 0/1800% auto;image-rendering:pixelated;animation:balance 1.3s steps(1) infinite}.perso.droite .corps{animation-delay:-.65s}
+.plaque{position:relative;flex:1;width:100%;padding:10px 8px 12px;background:var(--paper);color:var(--ink);border-radius:2px;box-shadow:0 5px 0 #0003}
+.perso:not(:disabled):hover .corps,.perso:focus-visible .corps{animation:saut .5s steps(6) infinite}
+.perso.good,.perso.bad,.perso.dim{background:none;box-shadow:none;outline:0;animation:none}
+.perso.good .plaque{background:var(--violet);color:#fff}.perso.good .corps{animation:saut .5s steps(6) 3}
+.perso.bad .plaque{background:#ffe3ee;outline:3px solid var(--no)}.perso.dim .plaque{background:#ece6df;color:#5d5568}.perso.bad .corps,.perso.dim .corps{animation:none;filter:grayscale(1) brightness(.8)}
+.moi{position:absolute;z-index:2;top:2px;padding:4px 12px 5px;background:#fff;border:3px solid var(--ink);color:var(--ink);font-size:17px;line-height:1.2;animation:vient .2s steps(3)}
+@media(min-width:720px){#game.duel{grid-template-columns:200px minmax(0,1fr) 200px;gap:0 30px}#game.duel .phrase{grid-column:2;grid-row:2;min-height:270px;padding:28px 26px}
+#game.duel .perso{grid-row:2;grid-column:1;align-self:end}.plaque{min-height:128px}#game.duel .perso.droite{grid-column:3}.corps{width:200px}
+#game.duel .phrase::before,#game.duel .phrase::after{top:calc(50% - 9px);left:auto;right:calc(100% - 1px);transform:rotate(90deg)}#game.duel .phrase::after{right:auto;left:calc(100% - 1px);transform:rotate(-90deg)}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div class="rod"></div><main>
 
@@ -108,7 +126,7 @@ footer{font-size:15px;background:var(--ink);color:#fff;padding:18px 20px;margin-
 <footer><p>Toutes les phrases et les mesures sont réelles. Les mesures sont résumées. Chaque réponse donne la date, le contexte et la source.</p><p>Candidats recensés au 28 décembre 2026. La liste officielle sera arrêtée par le Conseil constitutionnel.</p><p>Un jeu d'Antonin Atger. <a href="../index.html">Voir ses autres jeux</a></p></footer></section>
 
 <section id="game" hidden><div class="top"><ol id="urn"></ol><span id="cnt"></span><button id="quit">Quitter</button></div>
-<div class="sheet"><blockquote id="q"></blockquote><p class="ask" id="ask"></p>
+<div class="sheet phrase" id="phrase"><blockquote id="q"></blockquote><p class="ask" id="ask"></p>
 <form id="ecrit" hidden><label>Nom du candidat<input id="nom" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" maxlength="60" aria-describedby="aide"></label><p id="aide" role="status"></p>
 <div class="row"><button class="go">Valider</button><button class="alt" type="button" id="passe">Je ne sais pas</button></div>
 <details><summary>Voir la liste des candidats</summary><ul id="liste"></ul></details></form></div>
@@ -185,6 +203,9 @@ function draw(){
     $('intro').textContent=d?`Deux candidats, une phrase ou une mesure. ${court(d.a)} ou ${court(d.b)} ? Méfiez-vous de vos certitudes\u00a0!`:mes?'Une mesure, un bulletin. Trouvez quel candidat à la présidentielle de 2027 la propose. Méfiez-vous de vos certitudes\u00a0!':'Une phrase, un bulletin. Trouvez quel candidat à la présidentielle de 2027 l\'a prononcée. Méfiez-vous de vos certitudes\u00a0!';
     $('start').textContent=d?'Jouer 10 questions':`Jouer 10 ${mot(mes,2)}`;$('all').textContent=d?`Jouer les ${duo(d,d.a).length+duo(d,d.b).length} questions`:`Jouer les ${jeu(mes,dur).length} ${mot(mes,2)}`;$('best').hidden=b==null;$('best').textContent=`Votre record${d?' dans ce duel':dur?' au niveau difficile':''} : ${b} sur 10.`}
   if(S.view==='game')game();if(S.view==='end')end()}
+// personnages.png : une case par candidat, par ordre alphabétique des noms
+const ORDRE=Object.keys(CANDIDATS).sort((x,y)=>court(x).replace(/^de /,'').localeCompare(court(y).replace(/^de /,''),'fr'));
+const pixel=(k,cl)=>{const t=el('span',cl);t.style.backgroundPositionX=ORDRE.indexOf(k)/17*100+'%';return t},tete=k=>pixel(k,'tete');
 function game(){
   const c=Q(),a=S.ans[S.i],n=S.ids.length,mes=estMesure(c);
   $('cnt').textContent=n>10?`${S.duel?'Question':mes?'Mesure':'Citation'} ${S.i+1} sur ${n}`:`${S.i+1} / ${n}`;
@@ -194,9 +215,12 @@ function game(){
   // au niveau difficile, les bulletins n'apparaissent qu'après la réponse : celui du joueur et le bon
   const bulletins=!S.dur?S.ord:a?[...new Set([a,c.qui])].filter(k=>CANDIDATS[k]):[];
   $('ecrit').hidden=!S.dur||!!a;$('opts').hidden=!bulletins.length;$('opts').classList.toggle('seul',bulletins.length===1);
-  $('opts').replaceChildren(...bulletins.map(k=>{const p=CANDIDATS[k],b=el('button','bul');b.append(logo(k));
-    b.append(el('span','name',p.nom),el('small','',p.parti));
-    b.disabled=!!a;if(a){b.classList.add(juste(c.id,k)?'good':k===a?'bad':'dim');if(k===a)b.append(el('span','tag','Votre bulletin'))}
+  $('game').classList.toggle('duel',!!S.duel);
+  if(S.duel&&!a){const f=$('phrase');f.classList.remove('vient');void f.offsetWidth;f.classList.add('vient')}
+  $('opts').replaceChildren(...bulletins.map((k,i)=>{const p=CANDIDATS[k],b=el('button',S.duel?'bul perso '+(i?'droite':'gauche'):'bul'),t=S.duel?el('span','plaque'):b;
+    if(S.duel){if(a&&juste(c.id,k))b.append(el('b','moi','Moi !'));b.append(pixel(k,'corps'),t)}else b.append(logo(k));
+    t.append(el('span','name',p.nom),el('small','',p.parti));
+    b.disabled=!!a;if(a){b.classList.add(juste(c.id,k)?'good':k===a?'bad':'dim');if(k===a)t.append(el('span','tag',S.duel?'Votre réponse':'Votre bulletin'))}
     b.addEventListener('click',()=>vote(k));return b}));
   $('rep').hidden=!a;if(!a)return;
   const ok=juste(c.id,a);$('stamp').textContent=ok?'A voté !':'Raté';$('stamp').className=ok?'':'n';
@@ -215,8 +239,6 @@ $('liste').replaceChildren(...Object.values(CANDIDATS).map(p=>el('li','',p.nom))
 $('dur').checked=store.get('qadq-niveau')==='d';
 document.querySelectorAll('[name=niv]').forEach(n=>n.onchange=()=>{store.set('qadq-niveau',n.value);draw()});
 $('mes').checked=store.get('qadq-jeu')==='m';$('duel').checked=store.get('qadq-jeu')==='v';
-// têtes des duels : les cases de personnages.png, rangées par ordre alphabétique des noms
-const tete=k=>{const t=el('span','tete');t.style.backgroundPositionX=Object.keys(CANDIDATS).sort((x,y)=>court(x).replace(/^de /,'').localeCompare(court(y).replace(/^de /,''),'fr')).indexOf(k)/17*100+'%';return t};
 $('f-duel').append(...DUELS.map((d,i)=>{const l=el('label','niv'),r=el('input'),n=el('span');r.type='radio';r.name='duo';r.value=d.cle;r.checked=store.get('qadq-duo')===d.cle||!i;r.onchange=()=>{store.set('qadq-duo',d.cle);draw()};
   n.append(court(d.a),el('small','','ou'),court(d.b));l.append(r,tete(d.a),n,tete(d.b));return l}));
 document.querySelectorAll('[name=jeu]').forEach(n=>n.onchange=()=>{store.set('qadq-jeu',n.value);draw()});
@@ -259,6 +281,7 @@ $('form').onsubmit=async ev=>{ev.preventDefault();if($('s-miel').checked)return;
     if(!(await r.json()).success)throw 0;$('form').reset();st.textContent='Merci, votre citation est bien partie. Vous pouvez en proposer une autre.'}
   catch{st.textContent='L\'envoi n\'a pas marché. Vérifiez votre connexion et réessayez dans un instant.'}
   b.disabled=false;b.textContent='Envoyer'};
-addEventListener('keydown',e=>{if(S.view==='game'&&!S.dur&&!S.ans[S.i]&&/^[1-4]$/.test(e.key))$('opts').children[e.key-1]?.click()});
+addEventListener('keydown',e=>{if(S.view==='game'&&S.duel&&!S.ans[S.i]&&/^Arrow(Left|Right)$/.test(e.key)){e.preventDefault();$('opts').children[e.key==='ArrowLeft'?0:1].click();return}
+  if(S.view==='game'&&!S.dur&&!S.ans[S.i]&&/^[1-4]$/.test(e.key))$('opts').children[e.key-1]?.click()});
 draw();
 }</script></body></html>
