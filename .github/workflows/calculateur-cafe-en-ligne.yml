@@ -1,0 +1,42 @@
+name: Calculateur café - sauvegarde en ligne
+
+# Le stockage gratuit des sauvegardes se met en pause après une semaine sans
+# activité. Cet essai complet (créer, relire, effacer une sauvegarde bidon) le
+# garde éveillé, et prévient par un échec si la sauvegarde ne marche plus.
+# La clé ci-dessous est publique : elle est aussi dans la page.
+
+on:
+  schedule:
+    - cron: "17 5,17 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Créer, relire et effacer une sauvegarde
+        run: |
+          set -euo pipefail
+          url=https://zsfwdofsziozhwzjqlcq.supabase.co/rest/v1/rpc
+          cle=$(head -c 24 /dev/urandom | base64 | tr '+/' '-_')
+          echo "::add-mask::$cle"
+          appel() {
+            curl -fsS --retry 3 -X POST "$url/$1" \
+              -H "apikey: sb_publishable_LsIFg2MqNtnPdzJPm340Mw_RCkepdL-" \
+              -H "Content-Type: application/json" -H "Origin: https://example.org" -d "$2"
+          }
+          donnees='{"ingredients":[],"recipes":[]}'
+          r=$(appel cafe_enregistrer "{\"p_cle\":\"$cle\",\"p_donnees\":$donnees,\"p_version\":0}"); echo "$r"; jq -e '.etat == "ok"' <<<"$r"
+          r=$(appel cafe_enregistrer "{\"p_cle\":\"$cle\",\"p_donnees\":$donnees,\"p_version\":1}"); echo "$r"; jq -e '.version == 2' <<<"$r"
+          r=$(appel cafe_lire "{\"p_cle\":\"$cle\"}"); echo "$r"; jq -e '.version == 2' <<<"$r"
+          r=$(appel cafe_supprimer "{\"p_cle\":\"$cle\"}"); echo "$r"; jq -e '. == true' <<<"$r"
+          r=$(appel cafe_lire "{\"p_cle\":\"$cle\"}"); echo "$r"; jq -e '. == null' <<<"$r"
+      - name: Vérifier que la page a le droit d'appeler la sauvegarde
+        run: |
+          curl -sS -i -X OPTIONS https://zsfwdofsziozhwzjqlcq.supabase.co/rest/v1/rpc/cafe_lire \
+            -H "Origin: https://example.org" -H "Access-Control-Request-Method: POST" \
+            -H "Access-Control-Request-Headers: apikey,content-type" | tee /tmp/r | grep -i '^access-control'
+          grep -qiE '^access-control-allow-origin: *(\*|https://example.org)' /tmp/r

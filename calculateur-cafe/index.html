@@ -79,6 +79,25 @@
   .save-indicator{color:var(--green); font-size:0.76rem; display:flex; align-items:center; gap:4px; opacity:0; transition:opacity .35s;}
   .save-indicator.show{opacity:1;}
 
+  /* ---------- enregistrement en ligne ---------- */
+  #cloud-btn svg{width:18px; height:18px; color:var(--green);}
+  #cloud-btn[data-state="error"] svg{color:#E58A6A;}
+  #cloud-btn[data-state="off"] svg{color:var(--muted-2);}
+  .cloud-card{
+    position:fixed; right:20px; bottom:20px; z-index:40; width:min(420px, calc(100vw - 24px)); max-height:calc(100vh - 24px); overflow:auto;
+    background:var(--panel-2); border:1px solid var(--amber); border-radius:14px; padding:18px 20px; font-size:0.92rem;
+    box-shadow:0 14px 44px rgba(0,0,0,.55);
+  }
+  .cloud-card[hidden]{display:none;}
+  .cc-title{font-family:Georgia,"Times New Roman",serif; font-size:1.15rem; font-weight:bold; color:var(--amber-strong);}
+  .cloud-card p{margin:10px 0 0;}
+  .cloud-card ol{margin:10px 0 0; padding-left:20px;} .cloud-card li{margin-bottom:7px;}
+  .cloud-card .search{width:100%; margin-top:10px;}
+  .cloud-card .cc-warn{color:var(--muted); font-size:0.84rem;}
+  .cc-actions{display:flex; flex-wrap:wrap; gap:8px; margin-top:14px;}
+  .cc-actions .btn{font-size:0.88rem; padding:9px 14px;}
+  @media (max-width:860px){ .cloud-card{right:12px; bottom:12px;} }
+
   main.layout{
     display:grid; grid-template-columns:280px 1fr; gap:20px;
     padding:20px 24px 60px; align-items:start;
@@ -316,7 +335,7 @@
 
 <header class="top">
   <h1><svg width="20" height="20"><use href="#icon-cup"/></svg>Coût de fabrication &amp; prix de vente<span class="rule"></span><span class="h1-art" aria-hidden="true"><svg><use href="#art-cappuccino"/></svg><svg><use href="#art-latte"/></svg><svg><use href="#art-cookie"/></svg></span></h1>
-  <div class="tagline only-cost">Ajuste un prix d'ingrédient à gauche ou une recette à droite : tout se recalcule en direct, y compris le prix de vente conseillé. Tes changements s'enregistrent tout seuls dans ce navigateur. Pour les garder à part, exporte-les en Excel : l'import remet tout à sa place.</div>
+  <div class="tagline only-cost">Ajuste un prix d'ingrédient à gauche ou une recette à droite : tout se recalcule en direct, y compris le prix de vente conseillé. Tes changements s'enregistrent tout seuls en ligne : ton lien personnel les rouvre sur n'importe quel appareil. Tu peux aussi les exporter en Excel : l'import remet tout à sa place.</div>
   <div class="tabs" id="view-tabs">
     <button class="tab active" data-view="cost" aria-pressed="true">Coûts et prix</button>
     <button class="tab" data-view="profit" aria-pressed="false">Rentabilité</button>
@@ -335,6 +354,7 @@
     </div>
     <span class="spacer"></span>
     <span class="save-indicator" id="save-indicator" role="status">✓ Enregistré dans ce navigateur</span>
+    <button class="btn" id="cloud-btn" data-state="idle" title="Ton lien personnel, pour retrouver tes chiffres sur un autre appareil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18.500a4.500 4.500 0 0 1-.600-8.960 6 6 0 0 1 11.500 1.360A3.850 3.850 0 0 1 17.500 18.500z"/></svg><span id="cloud-text">Mon lien</span></button>
     <button class="btn btn-excel" id="export-btn" title="Télécharge un tableau Excel avec tes prix, tes recettes et tes marges"><svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true">
       <path fill="#21A366" d="M10 3h18a2 2 0 0 1 2 2v22a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/>
       <path fill="#33C481" d="M19 3h9a2 2 0 0 1 2 2v4.5H19z"/><path fill="#107C41" d="M8 16h11v6.5H8z"/><path fill="#185C37" d="M8 22.500h11V29h-9a2 2 0 0 1-2-2z"/>
@@ -347,6 +367,8 @@
     <button class="btn ghost" id="reset-btn">↺ Réinitialiser</button>
   </div>
 </header>
+
+<div class="cloud-card" id="cloud-card" role="region" aria-label="Enregistrement en ligne" aria-live="polite" hidden></div>
 
 <main class="layout">
   <aside class="sidebar">
@@ -519,17 +541,18 @@ function saveNow(){
   clearTimeout(saveTimer); saveTimer = null;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(snapshot()));
-    showStatus("✓ Enregistré dans ce navigateur");
+    if (cloud.off) showStatus("✓ Enregistré dans ce navigateur");
   } catch(e){
-    showStatus("Ce navigateur bloque l'enregistrement : utilise « Exporter en Excel »", true);
+    if (cloud.off) showStatus("Ce navigateur bloque l'enregistrement : utilise « Exporter en Excel »", true);
   }
+  cloudChanged();
 }
 function scheduleSave(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(saveNow, 400);
 }
 /* Si la page se ferme juste après une modification, on enregistre quand même. */
-window.addEventListener("pagehide", () => { if (saveTimer) saveNow(); });
+window.addEventListener("pagehide", () => { if (saveTimer){ saveNow(); syncCloud(); } });
 
 /* Vérifie des données venues d'un fichier ou du navigateur. Renvoie null si elles ne conviennent pas. */
 function cleanData(d){
@@ -575,6 +598,283 @@ function renderAll(){
 }
 function resetState(){
   Object.assign(state, cleanData({ ingredients: DEFAULT_INGREDIENTS, recipes: DEFAULT_RECIPES, globalMargin: 70 }));
+}
+
+/* ===================== Enregistrement en ligne, avec un lien personnel ===================== */
+
+/* La clé du lien est la seule façon d'ouvrir une sauvegarde : elle est tirée au hasard (192 bits),
+   et le serveur n'en garde qu'une empreinte. CLOUD_KEY est publique : elle ne donne accès à aucune liste. */
+const CLOUD_URL = "https://zsfwdofsziozhwzjqlcq.supabase.co/rest/v1/rpc/";
+const CLOUD_KEY = "sb_publishable_LsIFg2MqNtnPdzJPm340Mw_RCkepdL-";
+const CLOUD_STORE = "cafe-en-ligne";
+const NEWS_STORE = "cafe-annonce-en-ligne";
+const PAGE_URL = "https://antoninatger.github.io/jeux/calculateur-cafe/";
+
+/* key : clé du lien ; version : dernière version connue du serveur ; dirty : des changements restent à envoyer ;
+   off : la personne ne veut pas d'enregistrement en ligne. */
+const cloud = { key:null, version:0, dirty:false, off:false };
+let cloudEdits = 0, cloudBusy = false, cloudAgain = false, cloudHold = false, cloudTimer = null, cloudSent = null;
+let cloudState = "idle", cardKind = null;
+
+const canon = (d) => { const c = cleanData(d); return c ? JSON.stringify(c) : null; };
+const keyFromHash = () => (/^#s=([A-Za-z0-9_-]{32})$/.exec(window.location.hash) || [])[1] || null;
+
+function readStore(name){ try { return window.localStorage.getItem(name); } catch(e){ return null; } }
+function writeStore(name, value){ try { window.localStorage.setItem(name, value); return true; } catch(e){ return false; } }
+
+function setHash(key){
+  try { window.history.replaceState(null, "", window.location.pathname + window.location.search + (key ? "#s=" + key : "")); } catch(e){}
+}
+/* Le lien ne reste dans la barre d'adresse que si le navigateur refuse de retenir la clé. */
+function keepCloud(){
+  const ok = writeStore(CLOUD_STORE, JSON.stringify(cloud));
+  setHash(ok ? null : cloud.key);
+}
+function loadCloud(){
+  try {
+    const c = JSON.parse(readStore(CLOUD_STORE));
+    if (c && c.off) cloud.off = true;
+    else if (c && /^[A-Za-z0-9_-]{32}$/.test(c.key)) Object.assign(cloud, { key:c.key, version:Number(c.version) || 0, dirty:!!c.dirty });
+  } catch(e){}
+}
+function newKey(){
+  const bytes = window.crypto.getRandomValues(new Uint8Array(24));
+  return btoa(String.fromCharCode(...bytes)).replace(/\+/g,"-").replace(/\//g,"_");
+}
+function ensureKey(){
+  if (cloud.key) return;
+  loadCloud(); /* un autre onglet vient peut-être de créer le lien */
+  if (!cloud.key) Object.assign(cloud, { key:newKey(), version:0 });
+  cloud.off = false; cloud.dirty = true; cloudEdits++;
+  keepCloud();
+}
+function cloudLink(){
+  const base = /^https?:$/.test(window.location.protocol) ? window.location.origin + window.location.pathname : PAGE_URL;
+  return base + "#s=" + cloud.key;
+}
+async function cloudCall(name, args){
+  const body = JSON.stringify(args);
+  const res = await fetch(CLOUD_URL + name, { method:"POST", body, cache:"no-store", keepalive: body.length < 50000,
+    headers:{ apikey:CLOUD_KEY, "Content-Type":"application/json" } });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+function setCloudState(s){
+  cloudState = s;
+  const text = cloud.off ? "Enregistrer en ligne"
+    : s === "saving" ? "Enregistrement…" : s === "error" ? "Pas encore en ligne"
+    : s === "ok" ? "Enregistré en ligne" : "Mon lien";
+  const btn = document.getElementById("cloud-btn");
+  btn.dataset.state = cloud.off ? "off" : s;
+  document.getElementById("cloud-text").textContent = text;
+  const line = document.getElementById("cloud-line");
+  if (line) line.textContent = cloudLine();
+}
+function cloudLine(){
+  return cloudState === "error" ? "Le dernier changement n'est pas encore en ligne (pas de connexion ?). Il est gardé sur cet appareil et partira tout seul."
+    : cloudState === "ok" ? "✓ Tout est enregistré en ligne." : "Enregistrement en cours…";
+}
+function adopt(data){
+  const c = cleanData(data);
+  if (!c) return false;
+  Object.assign(state, c);
+  writeStore(STORAGE_KEY, JSON.stringify(snapshot()));
+  renderAll();
+  return true;
+}
+/* Appelée après chaque enregistrement local. */
+function cloudChanged(){
+  if (cloud.off) return;
+  ensureKey();
+  cloudEdits++; cloud.dirty = true; keepCloud();
+  setCloudState("saving");
+  scheduleSync(900);
+}
+function scheduleSync(ms){ clearTimeout(cloudTimer); cloudTimer = setTimeout(syncCloud, ms); }
+
+/* Un seul échange à la fois : on envoie nos changements s'il y en a, sinon on regarde s'il y a du nouveau. */
+async function syncCloud(){
+  clearTimeout(cloudTimer); cloudTimer = null;
+  if (!cloud.key || cloudHold) return;
+  if (cloudBusy){ cloudAgain = true; return; }
+  cloudBusy = true; cloudAgain = false;
+  const key = cloud.key, edits = cloudEdits;
+  try {
+    if (cloud.dirty){
+      const data = snapshot(), sent = canon(data);
+      const before = cloudSent; cloudSent = sent;
+      const r = await cloudCall("cafe_enregistrer", { p_cle:key, p_donnees:data, p_version:cloud.version });
+      if (key !== cloud.key) return;
+      if (r.etat === "ok"){
+        cloud.version = r.version; cloud.dirty = edits !== cloudEdits; keepCloud();
+        if (cloud.dirty) cloudAgain = true; else setCloudState("ok");
+      } else if (r.etat === "conflit"){
+        const online = canon(r.donnees);
+        /* Même contenu, ou notre envoi précédent dont la réponse s'est perdue : pas de vrai conflit. */
+        if (online === sent || online === before){ cloud.version = r.version; cloudAgain = true; }
+        else { cloudHold = true; conflictCard(r); }
+      } else cloudGone();
+    } else {
+      const r = await cloudCall("cafe_lire", { p_cle:key });
+      if (key !== cloud.key) return;
+      if (!r) cloudGone();
+      else if (edits !== cloudEdits || saveTimer) cloudAgain = true;
+      else {
+        if (r.version !== cloud.version && adopt(r.donnees)){ cloud.version = r.version; keepCloud(); }
+        setCloudState("ok");
+      }
+    }
+  } catch(e){
+    setCloudState("error");
+    cloudAgain = false; scheduleSync(30000);
+  } finally {
+    cloudBusy = false;
+    if (cloudAgain) scheduleSync(300);
+  }
+}
+/* La sauvegarde a été effacée depuis un autre appareil : on garde les chiffres ici, sans la recréer. */
+function cloudGone(){
+  Object.assign(cloud, { key:null, version:0, dirty:false, off:true });
+  keepCloud(); setCloudState("idle");
+  card("info", "La sauvegarde en ligne a été effacée", "<p>Elle a été effacée depuis un autre appareil. Tes chiffres restent enregistrés dans ce navigateur.</p>",
+    [["Enregistrer de nouveau en ligne", startCloud, true], ["Fermer", closeCard]]);
+}
+function startCloud(){
+  cloud.off = false; ensureKey(); setCloudState("saving"); syncCloud(); linkCard();
+}
+async function stopCloud(){
+  if (!window.confirm("Effacer la sauvegarde en ligne ? Ton lien ne marchera plus, sur aucun appareil. Tes chiffres resteront dans ce navigateur.")) return;
+  try {
+    if (cloud.key) await cloudCall("cafe_supprimer", { p_cle:cloud.key });
+  } catch(e){
+    const line = document.getElementById("cloud-line");
+    if (line) line.textContent = "Impossible d'effacer pour l'instant : vérifie ta connexion, puis réessaie.";
+    return;
+  }
+  refuseCloud();
+}
+function refuseCloud(){
+  Object.assign(cloud, { key:null, version:0, dirty:false, off:true });
+  keepCloud(); setCloudState("idle"); closeCard();
+}
+
+/* ---------- le petit panneau ---------- */
+
+/* html ne contient que des textes écrits ici, jamais des données venues d'ailleurs. */
+function card(kind, title, html, buttons){
+  const el = document.getElementById("cloud-card");
+  cardKind = kind;
+  el.innerHTML = '<div class="cc-title"></div>' + html + '<div class="cc-actions"></div>';
+  el.querySelector(".cc-title").textContent = title;
+  buttons.forEach(([text, action, main]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "btn" + (main ? " primary" : ""); b.textContent = text;
+    b.addEventListener("click", () => action(b));
+    el.querySelector(".cc-actions").appendChild(b);
+  });
+  el.hidden = false;
+  return el;
+}
+function closeCard(){
+  if (cardKind === "news") writeStore(NEWS_STORE, "1");
+  cardKind = null;
+  document.getElementById("cloud-card").hidden = true;
+}
+async function copyLink(btn){
+  ensureKey(); syncCloud();
+  const link = cloudLink();
+  if (!document.getElementById("cloud-link")) linkCard();
+  const input = document.getElementById("cloud-link");
+  let ok = false;
+  try { await navigator.clipboard.writeText(link); ok = true; }
+  catch(e){ input.focus(); input.select(); try { ok = document.execCommand("copy"); } catch(x){} }
+  const b = document.querySelector("#cloud-card .btn.primary");
+  b.textContent = ok ? "✓ Lien copié" : "Lien sélectionné : copie-le";
+  setTimeout(() => { b.textContent = "Copier mon lien"; }, 2500);
+}
+function linkCard(){
+  if (cloud.off){ return startCloud(); }
+  ensureKey(); syncCloud(); writeStore(NEWS_STORE, "1");
+  const el = card("link", "Ton lien personnel",
+    '<p id="cloud-line"></p><input id="cloud-link" class="search" readonly aria-label="Ton lien personnel">' +
+    '<p>Garde-le dans tes favoris ou envoie-le-toi. Ouvre-le sur un autre ordinateur ou sur ton téléphone : tu retrouves tous tes chiffres.</p>' +
+    '<p class="cc-warn">Toute personne qui a ce lien peut voir et modifier tes chiffres.</p>',
+    [["Copier mon lien", copyLink, true], ["Me l'envoyer par mail", mailLink], ["Fermer", closeCard], ["Effacer la sauvegarde en ligne", stopCloud]]);
+  const input = el.querySelector("#cloud-link");
+  input.value = cloudLink();
+  input.addEventListener("focus", () => input.select());
+  el.querySelector("#cloud-line").textContent = cloudLine();
+}
+function mailLink(){
+  window.location.href = "mailto:?subject=" + encodeURIComponent("Mon calculateur de café") +
+    "&body=" + encodeURIComponent("Mon lien personnel, pour retrouver mes chiffres sur n'importe quel appareil :\n\n" + cloudLink());
+}
+function newsCard(){
+  card("news", "Nouveau : retrouve tes chiffres partout",
+    '<ol><li><b>Tu n\'as rien à faire.</b> Dès que tu changes un prix ou une recette, c\'est enregistré en ligne.</li>' +
+    '<li><b>Copie ton lien personnel</b> et garde-le : dans tes favoris, ou envoyé à toi-même.</li>' +
+    '<li><b>Ouvre ce lien sur un autre ordinateur ou ton téléphone</b> : tout est là, à jour.</li></ol>' +
+    '<p class="cc-warn">Toute personne qui a ton lien peut voir et modifier tes chiffres. Tu le retrouves quand tu veux avec le bouton au petit nuage, en haut.</p>',
+    [["Copier mon lien", copyLink, true], ["J'ai compris", closeCard], ["Ne pas enregistrer en ligne", refuseCloud]]);
+}
+function conflictCard(r){
+  setCloudState("error");
+  const end = () => { cloudHold = false; closeCard(); keepCloud(); syncCloud(); };
+  card("conflict", "Tes chiffres ont aussi changé sur un autre appareil", "<p>Quelle version veux-tu garder ? L'autre sera remplacée.</p>",
+    [["Garder ce que je vois ici", () => { cloud.version = r.version; cloud.dirty = true; end(); }, true],
+     ["Prendre la version en ligne", () => { clearTimeout(saveTimer); saveTimer = null; if (adopt(r.donnees)){ cloud.version = r.version; cloud.dirty = false; } end(); }]]);
+}
+
+/* ---------- ouverture par un lien ---------- */
+
+async function openLink(key){
+  if (key === cloud.key){ keepCloud(); return syncCloud(); }
+  cloudHold = true;
+  const leave = () => { cloudHold = false; setHash(null); closeCard(); if (cloud.key) syncCloud(); };
+  let r;
+  try { r = await cloudCall("cafe_lire", { p_cle:key }); }
+  catch(e){
+    card("info", "Impossible d'ouvrir ton lien pour l'instant", "<p>Vérifie ta connexion, puis réessaie.</p>",
+      [["Réessayer", () => { closeCard(); openLink(key); }, true], ["Annuler", leave]]);
+    return;
+  }
+  if (!r || !cleanData(r.donnees)){
+    card("info", "Ce lien n'ouvre aucune sauvegarde", "<p>Vérifie que tu l'as copié en entier. La sauvegarde a peut-être aussi été effacée.</p>", [["Fermer", leave, true]]);
+    return;
+  }
+  const take = () => {
+    clearTimeout(saveTimer); saveTimer = null;
+    adopt(r.donnees);
+    Object.assign(cloud, { key, version:r.version, dirty:false, off:false });
+    cloudHold = false; keepCloud(); setCloudState("ok"); writeStore(NEWS_STORE, "1");
+    card("info", "Tes chiffres sont là", "<p>Tu peux continuer ici : chaque changement est enregistré tout seul, et tu le retrouves partout où tu ouvres ce lien.</p>", [["C'est noté", closeCard, true]]);
+  };
+  const local = canon(snapshot());
+  const untouched = local === canon({ ingredients:DEFAULT_INGREDIENTS, recipes:DEFAULT_RECIPES, globalMargin:70 });
+  if (untouched || local === canon(r.donnees)) return take();
+  card("info", "Ouvrir les chiffres de ce lien ?", "<p>Il y a déjà d'autres chiffres sur cet appareil. Ils seront remplacés par ceux du lien. Si tu veux les garder, exporte-les d'abord en Excel.</p>",
+    [["Ouvrir ceux du lien", take, true], ["Garder ceux de cet appareil", leave]]);
+}
+
+function initCloud(){
+  loadCloud();
+  setCloudState("idle");
+  document.getElementById("cloud-btn").addEventListener("click", () => {
+    if (cardKind === "link") closeCard(); else if (!cloudHold) linkCard();
+  });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !cloudHold && cardKind) closeCard(); });
+  window.addEventListener("hashchange", () => { const k = keyFromHash(); if (k && !cloudHold) openLink(k); });
+  window.addEventListener("online", syncCloud);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden" && saveTimer) saveNow();
+    syncCloud();
+  });
+  const key = keyFromHash();
+  if (key) openLink(key);
+  else {
+    syncCloud();
+    if (!readStore(NEWS_STORE)) newsCard();
+  }
 }
 
 /* ===================== Excel : export et import (sans connexion ni bibliothèque) ===================== */
@@ -1630,11 +1930,12 @@ function attachToolbarEvents(){
   });
 
   document.getElementById("reset-btn").addEventListener("click", async () => {
-    if (!window.confirm || window.confirm("Effacer tes modifications et revenir aux valeurs par défaut ?")){
+    if (!window.confirm || window.confirm("Effacer tes modifications et revenir aux valeurs par défaut ?" + (cloud.key ? " Ta sauvegarde en ligne reviendra aussi aux valeurs par défaut." : ""))){
       resetState();
       renderAll();
       clearTimeout(saveTimer); saveTimer = null;
       try { window.localStorage.removeItem(STORAGE_KEY); } catch(e){}
+      if (cloud.key) cloudChanged();
     }
   });
 }
@@ -1664,6 +1965,7 @@ function init(){
   const head = document.querySelector("header.top");
   const fit = () => document.documentElement.style.setProperty("--head", head.offsetHeight + "px");
   fit(); window.addEventListener("resize", fit);
+  initCloud();
 }
 
 if (document.readyState === "loading"){
