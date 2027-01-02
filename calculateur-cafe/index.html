@@ -274,6 +274,8 @@
   .p-fee{display:flex; align-items:center; gap:8px; margin-bottom:8px; font-size:0.84rem;}
   .p-fee .p-text{flex:1; min-width:0;} .p-levy{margin:14px 0 0; padding-top:12px; border-top:1px solid var(--line);} .p-levy label{flex:1;}
   .p-pastry{border-top:1px solid var(--line); padding:12px 0;}
+  .p-cost{display:flex; flex-wrap:wrap; align-items:baseline; gap:2px 10px; margin:0 0 12px; font-size:0.84rem; color:var(--muted);}
+  .p-cost b{font-size:1.15rem; color:var(--amber-strong); font-variant-numeric:tabular-nums;} .p-cost small{font-size:0.76rem;}
   .p-fields{display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:12px;}
   .p-fields label{font-size:0.78rem; color:var(--muted);} .p-fields label > span{display:block; margin:4px 0 2px;}
   @media (max-width:860px){
@@ -1131,9 +1133,9 @@ function renderProfit(){
     + '<td class="num p-dim">' + euro(i.price, i.price > 0 && i.price < 0.01 ? 3 : 2) + '</td><td class="num" data-o="buy-' + i.id + '"></td></tr>').join("")).join("");
 
   const priceCell = r => numInput("rec|" + r.id + "|salePrice", r.salePrice, "Prix de vente : " + r.name, ' data-ph="' + r.id + '"') + '<span class="p-unit">€</span>';
-  const drinkRows = drinks.map(r => '<tr><td><span class="p-name">' + artSvg(r) + esc(r.name) + '</span></td><td class="num">' + priceCell(r) + '</td><td class="num" data-o="gain-' + r.id + '"></td>'
+  const drinkRows = drinks.map(r => '<tr><td><span class="p-name">' + artSvg(r) + '<span>' + esc(r.name) + '<small data-o="cost-' + r.id + '"></small></span></span></td><td class="num">' + priceCell(r) + '</td><td class="num" data-o="gain-' + r.id + '"></td>'
     + '<td class="num">' + numInput("rec|" + r.id + "|share", r.share, "Part des ventes : " + r.name) + '<span class="p-unit p-pct" data-o="share-' + r.id + '"></span></td></tr>').join("");
-  const pastryRows = pastries.map(r => '<div class="p-pastry"><h3 class="p-name">' + artSvg(r) + esc(r.name) + '</h3><div class="p-fields">'
+  const pastryRows = pastries.map(r => '<div class="p-pastry"><h3 class="p-name">' + artSvg(r) + esc(r.name) + '</h3><div class="p-cost"><span>Coût de fabrication</span><b data-o="cost-' + r.id + '"></b><small data-o="costs-' + r.id + '"></small></div><div class="p-fields">'
     + '<label>Prix seul<span>' + priceCell(r) + '</span><small data-o="gain-' + r.id + '"></small></label>'
     + '<label>Prix de groupe, avec une boisson<span>' + numInput("rec|" + r.id + "|groupPrice", r.groupPrice, "Prix avec une boisson : " + r.name, ' placeholder="aucun"') + '<span class="p-unit">€</span></span><small data-o="ggain-' + r.id + '"></small></label>'
     + '<label>Vendus avec une boisson<span>' + numInput("rec|" + r.id + "|withDrink", r.withDrink, "Vendus avec une boisson : " + r.name) + '<span class="p-unit">pour 10 boissons</span></span></label>'
@@ -1184,6 +1186,12 @@ function updateProfit(){
   const keep = 1 - state.extra.levy / 100;
   state.recipes.forEach(r => {
     const cost = computeCost(r), g = salePrice(r) * keep - cost, gg = groupPrice(r) * keep - cost, pastry = r.category === PASTRY;
+    put("cost-" + r.id, pastry ? euro(cost) : "coûte " + euro(cost));
+    if (pastry){
+      const byId = ingredientsById();
+      const pack = r.items.reduce((s,it) => { const i = byId[it.ingredientId]; return s + (i && isPackaging(i) ? it.qty * unitCost(i) : 0); }, 0);
+      put("costs-" + r.id, r.items.length ? "ingrédients " + euro(cost - pack) + ", emballage " + euro(pack) : "recette à remplir dans « Coûts et prix »");
+    }
     put("gain-" + r.id, (pastry ? "gain : " : "") + euro(g), g);
     put("ggain-" + r.id, r.groupPrice === null ? "pas de prix de groupe" : "gain : " + euro(gg), gg);
     put("share-" + r.id, Math.round(m.perDrink[r.id] * 100) + " %");
